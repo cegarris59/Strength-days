@@ -1,0 +1,2248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strength Days</title>
+<meta name="description" content="A two-day strength plan: Day 1 posterior chain, Day 2 anterior chain. Guided sets, rest timers and a progress log. Works offline.">
+<meta name="theme-color" content="#2f7d6d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Strength Days">
+<style>
+/* =====================================================================
+   COLORS — change these to restyle the whole app.
+   ===================================================================== */
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f3eee6;
+  --text: #1f2a2e;
+  --muted: #586366;
+  --border: #e2dace;
+  --primary: #2f7d6d;
+  --primary-strong: #246356;
+  --on-primary: #ffffff;
+  --accent: #c8612a;
+  --rest: #3f6fae;
+  --danger: #b3402f;
+  --day1: #7a4fb0;
+  --day2: #c8612a;
+  --shadow: 0 1px 2px rgba(40, 30, 20, .06), 0 4px 14px rgba(40, 30, 20, .06);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131a1c;
+    --surface: #1c2427;
+    --surface-2: #253034;
+    --text: #eef2f1;
+    --muted: #a9b4b6;
+    --border: #33413f;
+    --primary: #5cc2ab;
+    --primary-strong: #7ad3bf;
+    --on-primary: #0b1f1a;
+    --accent: #f0a070;
+    --rest: #8db3ea;
+    --danger: #f08a7a;
+    --day1: #b99ae6;
+    --day2: #f0a070;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131a1c;
+  --surface: #1c2427;
+  --surface-2: #253034;
+  --text: #eef2f1;
+  --muted: #a9b4b6;
+  --border: #33413f;
+  --primary: #5cc2ab;
+  --primary-strong: #7ad3bf;
+  --on-primary: #0b1f1a;
+  --accent: #f0a070;
+  --rest: #8db3ea;
+  --danger: #f08a7a;
+  --day1: #b99ae6;
+  --day2: #f0a070;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+/* Text size setting (Settings → Text size) */
+html { font-size: 19px; }
+html[data-size="normal"] { font-size: 17px; }
+html[data-size="large"]  { font-size: 19px; }
+html[data-size="xlarge"] { font-size: 22px; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+}
+body.playing { overflow: hidden; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .4em; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 .7em; }
+a { color: var(--primary-strong); }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+.center { text-align: center; }
+[hidden] { display: none !important; }
+
+/* Layout */
+.topbar { padding: calc(1rem + env(safe-area-inset-top)) 16px .4rem; max-width: 680px; margin: 0 auto; }
+.topbar h1 { margin: 0; }
+main { max-width: 680px; margin: 0 auto; padding: .4rem 16px 1rem; outline: none; }
+.stack > * + * { margin-top: 1rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.1rem;
+  box-shadow: var(--shadow);
+}
+.card.soft { background: var(--surface-2); box-shadow: none; }
+.row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.row > .grow { flex: 1 1 auto; }
+.section-title { margin: 1.6rem 0 .6rem; font-size: 1.15rem; }
+.eyebrow { margin: 0 0 .3rem; font-size: .85rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.day1 .eyebrow, .eyebrow.day1 { color: var(--day1); }
+.day2 .eyebrow, .eyebrow.day2 { color: var(--day2); }
+.card.day1 { border-left: 6px solid var(--day1); }
+.card.day2 { border-left: 6px solid var(--day2); }
+
+/* Buttons — large and easy to tap */
+.btn {
+  appearance: none; font: inherit; font-weight: 600;
+  min-height: 3rem; padding: .6rem 1.1rem;
+  border-radius: 14px; border: 2px solid var(--border);
+  background: var(--surface); color: var(--text);
+  cursor: pointer; text-decoration: none; touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+}
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn.danger { color: var(--danger); border-color: currentColor; background: transparent; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.block { width: 100%; }
+.btn.big { min-height: 3.6rem; font-size: 1.15rem; padding: .7rem 1.4rem; }
+.btn.small { min-height: 2.5rem; padding: .3rem .8rem; font-size: .9rem; }
+.btn.selected { border-color: var(--primary); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--primary); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* Bottom tab bar */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom));
+}
+.tabs a {
+  flex: 1 1 0; max-width: 140px; min-width: 0; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  padding: .35rem .2rem; border-radius: 12px;
+  color: var(--muted); text-decoration: none; font-size: min(.78rem, 3.4vw); font-weight: 600;
+}
+.tabs a .ico { font-size: min(1.5rem, 6.5vw); line-height: 1; }
+.tabs a[aria-current="page"] { color: var(--primary-strong); background: var(--surface-2); }
+
+/* Home / progress */
+.week-row { display: flex; align-items: center; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.week-row:last-of-type { border-bottom: none; }
+.week-row .check {
+  width: 2.2rem; height: 2.2rem; border-radius: 50%; flex: none;
+  border: 2px solid var(--border); display: grid; place-items: center; font-weight: 800; color: var(--on-primary);
+}
+.week-row.done .check { background: var(--primary); border-color: var(--primary); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .7rem; }
+.stat { background: var(--surface-2); border-radius: 14px; padding: .8rem; }
+.stat .num { font-size: 1.6rem; font-weight: 700; display: block; line-height: 1.1; }
+.stat .lbl { font-size: .85rem; color: var(--muted); }
+.badge {
+  display: inline-block; font-size: .78rem; font-weight: 700;
+  padding: .1rem .55rem; border-radius: 99px;
+  background: var(--surface-2); color: var(--muted); vertical-align: middle; white-space: nowrap;
+}
+
+/* Plan (Day 1 / Day 2) */
+.plan-item h3 { margin: 0; }
+.plan-item .sub { margin: .15rem 0 .8rem; }
+.steppers { display: flex; flex-direction: column; gap: .5rem; }
+.stepper {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  background: var(--surface-2); border-radius: 12px; padding: .35rem .5rem .35rem .8rem;
+}
+.stepper .lbl { font-weight: 600; flex: 1 1 auto; min-width: 0; }
+.stepper .ctl { display: flex; align-items: center; gap: .3rem; flex: none; }
+.stepper .ctl .btn { min-height: 2.7rem; min-width: 2.7rem; padding: 0; font-size: 1.4rem; line-height: 1; }
+.stepper input[type="number"] {
+  width: 3.6rem; min-height: 2.7rem; padding: .2rem; text-align: center; font-weight: 700;
+  -moz-appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper .lbl small { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); line-height: 1.2; }
+.notes-field { margin: .6rem 0 0; }
+.notes-field input { min-height: 2.6rem; font-size: .95rem; }
+.pi-actions { margin-top: .7rem; }
+.pi-actions .btn { min-height: 2.6rem; padding: .2rem .7rem; font-size: .9rem; }
+
+.chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.chip {
+  font: inherit; font-weight: 600; font-size: .9rem;
+  min-height: 2.6rem; padding: .3rem .9rem; border-radius: 99px;
+  border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.pick-list { display: flex; flex-direction: column; gap: .5rem; }
+.pick {
+  font: inherit; text-align: left; width: 100%; cursor: pointer;
+  background: var(--surface); color: var(--text);
+  border: 2px solid var(--border); border-radius: 14px; padding: .7rem .9rem;
+  display: flex; align-items: center; gap: .6rem;
+}
+.pick .grow { flex: 1; min-width: 0; }
+.pick:disabled { opacity: .55; cursor: default; }
+ol.how { padding-left: 1.3rem; margin: .3rem 0 .8rem; }
+ol.how li { margin-bottom: .35rem; }
+.tip { background: var(--surface-2); border-radius: 12px; padding: .6rem .8rem; margin-bottom: .8rem; }
+
+/* History */
+.entry { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.entry:last-child { border-bottom: none; }
+.entry-head { display: flex; gap: .6rem; align-items: flex-start; }
+.entry-head .grow { flex: 1; min-width: 0; }
+.entry .note { font-style: italic; color: var(--muted); margin: .2rem 0 0; overflow-wrap: anywhere; }
+.entry details summary { cursor: pointer; color: var(--primary-strong); font-weight: 600; font-size: .9rem; margin-top: .3rem; }
+.entry ul { margin: .4rem 0 0; padding-left: 1.2rem; font-size: .92rem; }
+.date-head { font-weight: 700; color: var(--muted); margin: 1.2rem 0 0; font-size: .95rem; }
+.prog-line { padding: .6rem 0; border-bottom: 1px solid var(--border); }
+.prog-line:last-child { border-bottom: none; }
+.up { color: var(--primary-strong); font-weight: 700; }
+
+/* Forms */
+.field { display: block; margin-bottom: 1rem; }
+.field > span { display: block; font-weight: 600; margin-bottom: .35rem; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  font: inherit; width: 100%; min-height: 3rem; padding: .55rem .8rem;
+  border: 2px solid var(--border); border-radius: 12px;
+  background: var(--surface); color: var(--text);
+}
+textarea { min-height: 5rem; resize: vertical; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--border); font-weight: 600; }
+.toggle input { width: 1.7rem; height: 1.7rem; accent-color: var(--primary); flex: none; }
+.seg { display: flex; gap: .5rem; flex-wrap: wrap; }
+.seg .btn { flex: 1 1 0; min-width: 5.5rem; }
+
+/* Modal */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(10, 15, 15, .55);
+  display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+}
+@media (min-width: 600px) { .modal { align-items: center; } }
+.modal-card {
+  background: var(--surface); color: var(--text);
+  width: 100%; max-width: 560px; max-height: 90vh; overflow: auto;
+  border-radius: 20px; padding: 1.3rem;
+  padding-bottom: calc(1.3rem + env(safe-area-inset-bottom));
+}
+.modal-actions { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+
+/* Toast */
+#toast {
+  position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 60;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg);
+  padding: .7rem 1.2rem; border-radius: 99px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  max-width: calc(100% - 32px); text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== Workout player (full screen) ===== */
+#player {
+  position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto;
+  padding: calc(.8rem + env(safe-area-inset-top)) 16px calc(1rem + env(safe-area-inset-bottom));
+}
+.pl { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.pl-top { display: flex; align-items: center; gap: .5rem; }
+.pl-top .grow { flex: 1; min-width: 0; }
+.pl-top .title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-bar { height: .55rem; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: .5rem 0 1rem; }
+.pl-bar > div { height: 100%; background: var(--primary); border-radius: 99px; transition: width .3s; }
+.pl-phase { text-align: center; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .95rem; color: var(--primary-strong); min-height: 1.4em; }
+.pl.is-rest .pl-phase, .pl.is-ready .pl-phase { color: var(--rest); }
+.pl-name { text-align: center; font-size: 1.7rem; margin: .4rem 0 .2rem; }
+.pl-sub { text-align: center; color: var(--muted); margin: 0; }
+.ring { container-type: inline-size; position: relative; width: min(56vw, 25vh, 240px); aspect-ratio: 1; margin: .8rem auto .4rem; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--surface-2); }
+.ring .prog { stroke: var(--primary); transition: stroke-dashoffset .25s linear; }
+.pl.is-rest .ring .prog, .pl.is-ready .ring .prog { stroke: var(--rest); }
+.ring .time {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: clamp(2.6rem, 15vw, 4rem); font-size: 27cqw; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.target { text-align: center; margin: 1rem 0 .4rem; }
+.target .big { display: block; font-size: clamp(2.2rem, 11vw, 3.2rem); font-weight: 800; color: var(--primary-strong); line-height: 1.1; }
+.target .hold { display: block; font-size: 1.15rem; font-weight: 700; margin-top: .3rem; }
+.target .wt { display: inline-block; margin-top: .5rem; font-size: 1.2rem; font-weight: 700; background: var(--surface-2); border-radius: 99px; padding: .2rem .9rem; }
+.pl-notes { text-align: center; color: var(--muted); font-style: italic; margin: .2rem 0; }
+.pl-half { text-align: center; font-weight: 700; color: var(--accent); min-height: 1.5em; margin: 0 0 .3rem; }
+.pl-half.flash { animation: flash 1.2s ease 2; }
+@keyframes flash { 50% { transform: scale(1.15); } }
+.set-dots { display: flex; justify-content: center; gap: .4rem; margin: .4rem 0; }
+.set-dots span { width: .9rem; height: .9rem; border-radius: 50%; border: 2px solid var(--primary); }
+.set-dots span.on { background: var(--primary); }
+.pl-how { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: .9rem 1rem; margin: .4rem 0 1rem; }
+.pl-how summary { cursor: pointer; font-weight: 700; }
+.pl-how ol { margin: .5rem 0 0; padding-left: 1.3rem; }
+.pl-how li { margin-bottom: .3rem; }
+/* Pause / Done / Skip stay on screen even if the instructions are long */
+.pl-controls {
+  display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: .6rem;
+  position: sticky; bottom: calc(-1rem - env(safe-area-inset-bottom)); z-index: 1;
+  background: var(--bg); padding: .6rem 0 calc(1rem + env(safe-area-inset-bottom)); margin: .4rem 0;
+}
+.pl-controls .btn { min-height: 3.8rem; padding: .4rem; }
+.pl-extra { display: flex; justify-content: center; margin-top: .4rem; }
+.paused-note { text-align: center; font-weight: 700; color: var(--accent); }
+.feel { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.feel .btn { flex-direction: column; min-height: 5rem; font-size: .95rem; }
+.feel .btn .e { font-size: 1.9rem; }
+.done-big { font-size: 4rem; text-align: center; margin: 1rem 0 0; }
+.pl-weight { display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  background: var(--surface-2); border: 2px solid transparent; border-radius: 14px; padding: .5rem .6rem .5rem .9rem; margin: .8rem 0 .2rem; }
+.pl-weight.first { border-color: var(--accent); }
+.pl-weight .lbl { font-weight: 700; } .pl-weight .lbl small { display: block; font-weight: 500; font-size: .8rem; color: var(--muted); }
+.pl-weight .ctl { display: flex; align-items: center; gap: .3rem; flex: none; }
+.pl-weight .ctl .btn { min-height: 2.9rem; min-width: 2.9rem; padding: 0; font-size: 1.5rem; }
+.pl-weight input[type="number"] { width: 4.4rem; min-height: 2.9rem; padding: .2rem; text-align: center; font-weight: 800; font-size: 1.15rem; -moz-appearance: textfield; }
+.pl-weight input::-webkit-outer-spin-button, .pl-weight input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pl-weight .unit { font-size: .85rem; color: var(--muted); }
+.wait-note { text-align: center; background: var(--surface-2); border-radius: 12px; padding: .6rem .8rem; margin: .4rem 0; }
+.ex-row.next { border-color: var(--primary); }
+.ex-row .tag { font-size: .72rem; font-weight: 800; color: var(--primary-strong); text-transform: uppercase; letter-spacing: .04em; }
+.ex-row .st { font-size: .85rem; font-weight: 700; white-space: nowrap; color: var(--muted); }
+.ex-row .st.done { color: var(--primary-strong); }
+.adjust-item { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.adjust-item:last-child { border-bottom: none; }
+.adjust-item h4 { margin: 0 0 .5rem; font-size: 1rem; }
+
+/* Exercise pictures: two photos (start and end position) that take turns */
+.photo { position: relative; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; background: var(--surface-2); margin: 0; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo img.second { animation: photo-swap 3s linear infinite; }
+@keyframes photo-swap { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.photo-caption { font-size: .82rem; color: var(--muted); margin: .35rem 0 0; }
+.pl .photo { width: min(100%, 50vh); margin: .5rem auto 0; }
+.pl .photo-caption { text-align: center; }
+.thumb { flex: none; width: 5.4rem; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden; background: var(--surface-2);
+  border: none; padding: 0; cursor: pointer; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pick .thumb { width: 4.6rem; cursor: inherit; }
+.pi-head { display: flex; gap: .8rem; align-items: center; }
+.pi-head .grow { flex: 1; min-width: 0; }
+.video-link { margin: .6rem .5rem 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  /* Show both positions side by side instead of switching */
+  .photo { aspect-ratio: 3 / 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .photo img { position: static; opacity: 1 !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar"><h1 id="page-title">Strength Days</h1></header>
+<main id="main" tabindex="-1"></main>
+
+<nav class="tabs" aria-label="Main">
+  <a href="#/home" data-tab="home"><span class="ico" aria-hidden="true">🏠</span>Home</a>
+  <a href="#/posterior" data-tab="posterior"><span class="ico" aria-hidden="true">1️⃣</span>Day 1</a>
+  <a href="#/anterior" data-tab="anterior"><span class="ico" aria-hidden="true">2️⃣</span>Day 2</a>
+  <a href="#/progress" data-tab="progress"><span class="ico" aria-hidden="true">📈</span>Progress</a>
+  <a href="#/settings" data-tab="settings"><span class="ico" aria-hidden="true">⚙️</span>Settings</a>
+</nav>
+
+<div id="player" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* =====================================================================
+   1. THE TWO DAYS
+   ===================================================================== */
+const DAYS = {
+  posterior: {
+    num: 1, name: 'Posterior chain', short: 'Back of the body',
+    blurb: 'Hamstrings, glutes, upper and lower back, biceps and calves.',
+    groups: ['Hamstrings', 'Glutes', 'Upper back', 'Lower back', 'Biceps', 'Calves']
+  },
+  anterior: {
+    num: 2, name: 'Anterior chain', short: 'Front of the body',
+    blurb: 'Quads, chest, shoulders, triceps and core.',
+    groups: ['Quads', 'Chest', 'Shoulders', 'Triceps', 'Core']
+  }
+};
+const EQUIPMENT = { db: 'Dumbbells', band: 'Band', machine: 'Machine', body: 'Bodyweight' };
+
+/* =====================================================================
+   2. EXERCISE LIBRARY
+   ---------------------------------------------------------------------
+   Each exercise has:
+     name     – what it's called
+     day      – 'posterior' (Day 1) or 'anterior' (Day 2)
+     group    – the muscle group it's listed under
+     equip    – 'db' (dumbbells), 'band', 'machine' or 'body' (bodyweight)
+     type     – 'reps' (count reps, then tap Done)
+                or 'hold' (a timed hold, like a plank)
+     reps     – starting number of reps (for 'reps' exercises)
+     hold     – seconds: for 'hold' exercises, how long to hold;
+                for 'reps' exercises, how long to pause in each rep (0 = no pause)
+     perSide  – true if it's done on each side (each leg or arm)
+     weight   – true to show a weight box (lb/kg) for this exercise
+     how      – step-by-step instructions
+     tip      – form or safety tip
+   To add your own, copy one block, give it a new id (the part before the
+   colon), and change the words.
+   ===================================================================== */
+const EXERCISES = {
+  /* ================= DAY 1 — POSTERIOR CHAIN ================= */
+
+  /* ---------- Hamstrings ---------- */
+  'rdl': {
+    name: 'Romanian deadlift', day: 'posterior', group: 'Hamstrings', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Stand tall holding a dumbbell in each hand in front of your thighs, knees slightly bent.',
+          'Push your hips back and slide the weights down the front of your legs, keeping your back flat.',
+          'Stop when you feel a stretch in the back of your legs (around your knees or mid-shin).',
+          'Squeeze your glutes and push your hips forward to stand back up.'],
+    tip: 'Keep the weights close to your legs and your back flat. Only go as low as you can without rounding your back.'
+  },
+  'single-leg-rdl': {
+    name: 'Single-leg deadlift (supported)', day: 'posterior', group: 'Hamstrings', equip: 'db', type: 'reps', reps: 8, hold: 0, perSide: true, weight: true,
+    how: ['Hold a chair or counter with one hand and a dumbbell in the other.',
+          'Stand on the leg on the same side as the dumbbell, knee soft.',
+          'Hinge forward at the hips as your other leg goes straight back behind you.',
+          'Stand back up by squeezing the glute of your standing leg.'],
+    tip: 'Keep your hips level, as if both hip bones were headlights pointing at the floor.'
+  },
+  'leg-curl-lying': {
+    name: 'Lying leg curl', day: 'posterior', group: 'Hamstrings', equip: 'machine', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Lie face down on the machine with the pad just above your heels.',
+          'Hold the handles and keep your hips pressed into the bench.',
+          'Curl your heels toward your bottom.',
+          'Lower slowly, taking about 3 seconds.'],
+    tip: 'Don\'t let your hips lift off the bench.'
+  },
+  'leg-curl-seated': {
+    name: 'Seated leg curl', day: 'posterior', group: 'Hamstrings', equip: 'machine', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Sit with the lower pad behind your ankles and the top pad snug on your thighs.',
+          'Line up your knees with the machine\'s pivot point.',
+          'Press your heels down and back as far as is comfortable.',
+          'Return slowly.'],
+    tip: 'Sitting tall with a slight forward lean gives a better stretch.'
+  },
+  'band-ham-curl': {
+    name: 'Band hamstring curl', day: 'posterior', group: 'Hamstrings', equip: 'band', type: 'reps', reps: 12, hold: 1, perSide: true, weight: false,
+    how: ['Tie a band low on something sturdy and loop it around one ankle.',
+          'Face the anchor and hold a chair or counter for balance.',
+          'Bend your knee to bring your heel toward your bottom against the band.',
+          'Lower slowly. Do all reps, then switch legs.'],
+    tip: 'Keep your knees side by side. Only your lower leg should move.'
+  },
+  'band-good-morning': {
+    name: 'Band good morning', day: 'posterior', group: 'Hamstrings', equip: 'band', type: 'reps', reps: 12, hold: 0, weight: false,
+    how: ['Stand on the middle of a band with your feet hip-width apart.',
+          'Loop the other end behind your neck and shoulders, holding it in front.',
+          'With soft knees and a flat back, hinge forward from the hips.',
+          'Squeeze your glutes to stand back up.'],
+    tip: 'Start with a light band. The movement comes from your hips, not your lower back.'
+  },
+
+  /* ---------- Glutes ---------- */
+  'hip-thrust': {
+    name: 'Hip thrust', day: 'posterior', group: 'Glutes', equip: 'db', type: 'reps', reps: 10, hold: 2, weight: true,
+    how: ['Sit on the floor with your upper back against a bench or sofa edge.',
+          'Rest a dumbbell across your hips and hold it in place.',
+          'With feet flat and knees bent, drive your hips up until your body is level from shoulders to knees.',
+          'Squeeze your glutes and hold, then lower slowly.'],
+    tip: 'Tuck your chin slightly and look forward, not at the ceiling.'
+  },
+  'glute-bridge': {
+    name: 'Glute bridge', day: 'posterior', group: 'Glutes', equip: 'body', type: 'reps', reps: 12, hold: 2, weight: true,
+    how: ['Lie on your back with knees bent and feet flat, hip-width apart.',
+          'Rest a dumbbell on your hips if you want more challenge.',
+          'Squeeze your glutes and lift your hips off the floor.',
+          'Hold at the top, then lower slowly.'],
+    tip: 'Push through your heels. Don\'t arch your lower back at the top.'
+  },
+  'single-leg-bridge': {
+    name: 'Single-leg bridge', day: 'posterior', group: 'Glutes', equip: 'body', type: 'reps', reps: 8, hold: 2, perSide: true, weight: false,
+    how: ['Lie on your back, knees bent, feet flat.',
+          'Lift one foot off the floor (or rest that ankle on the other knee).',
+          'Push through the planted heel to lift your hips.',
+          'Hold at the top, lower slowly. Do all reps, then switch.'],
+    tip: 'Keep your hips level as you lift.'
+  },
+  'bridge-hold': {
+    name: 'Glute bridge hold', day: 'posterior', group: 'Glutes', equip: 'body', type: 'hold', reps: 0, hold: 30, weight: true,
+    how: ['Lie on your back, knees bent, feet flat.',
+          'Squeeze your glutes and lift your hips.',
+          'Hold that position, breathing steadily.'],
+    tip: 'A band just above your knees, pushed gently outward, makes this harder.'
+  },
+  'kickback': {
+    name: 'Glute kickback', day: 'posterior', group: 'Glutes', equip: 'band', type: 'reps', reps: 12, hold: 1, perSide: true, weight: false,
+    how: ['Loop a band around your ankles (or use a cable machine with an ankle strap).',
+          'Hold a chair or the machine and stand tall.',
+          'Keeping your leg straight, push it back behind you.',
+          'Squeeze, then return slowly. Do all reps, then switch.'],
+    tip: 'Don\'t lean forward or arch your back. A small range is fine.'
+  },
+  'band-walk': {
+    name: 'Band side steps', day: 'posterior', group: 'Glutes', equip: 'band', type: 'reps', reps: 10, hold: 0, perSide: true, weight: false,
+    how: ['Put a band just above your knees or around your ankles.',
+          'Bend your knees slightly and sit your hips back a little.',
+          'Step sideways, keeping tension on the band.',
+          'Take all your steps one way, then come back the other way.'],
+    tip: 'Keep your toes pointing forward and don\'t let your feet come together.'
+  },
+  'clamshell': {
+    name: 'Clamshell', day: 'posterior', group: 'Glutes', equip: 'band', type: 'reps', reps: 12, hold: 2, perSide: true, weight: false,
+    how: ['Lie on your side with knees bent and a band just above your knees.',
+          'Keep your feet together and lift your top knee.',
+          'Hold, then lower slowly. Do all reps, then switch sides.'],
+    tip: 'Don\'t let your top hip roll backward.'
+  },
+  'hip-abduction': {
+    name: 'Hip abduction machine', day: 'posterior', group: 'Glutes', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Sit with the pads on the outside of your knees.',
+          'Push your knees outward as far as is comfortable.',
+          'Hold, then return slowly.'],
+    tip: 'Leaning slightly forward works the glutes more.'
+  },
+
+  'reverse-lunge': {
+    name: 'Reverse lunge', day: 'posterior', group: 'Glutes', equip: 'db', type: 'reps', reps: 8, hold: 0, perSide: true, weight: true,
+    how: ['Stand tall with a dumbbell in each hand (or hold a chair for balance).',
+          'Take a big step backward and lower your back knee toward the floor.',
+          'Lean your chest slightly forward to work the glutes more.',
+          'Push through your front heel to step back up. Do all reps, then switch legs.'],
+    tip: 'Stepping back is easier on the knees than stepping forward. Go only as low as is comfortable.'
+  },
+  'donkey-kick': {
+    name: 'Donkey kick', day: 'posterior', group: 'Glutes', equip: 'body', type: 'reps', reps: 12, hold: 1, perSide: true, weight: false,
+    how: ['Start on hands and knees on a mat, back flat.',
+          'Keeping the knee bent, push one foot up toward the ceiling.',
+          'Squeeze your glute at the top, then lower slowly.',
+          'Do all reps, then switch legs.'],
+    tip: 'Don\'t arch your lower back. A band around your thighs makes it harder.'
+  },
+  'reverse-hyper': {
+    name: 'Reverse hyperextension', day: 'posterior', group: 'Glutes', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Lie face down on the pad with your hips at the edge and hold the handles.',
+          'Let your legs hang down (on the machine, hook your ankles under the strap).',
+          'Squeeze your glutes to lift your legs until they\'re level with your body.',
+          'Lower slowly.'],
+    tip: 'Lift only to level with your body, not higher. Move smoothly, without swinging.'
+  },
+
+  /* ---------- Upper back ---------- */
+  'db-row': {
+    name: 'One-arm dumbbell row', day: 'posterior', group: 'Upper back', equip: 'db', type: 'reps', reps: 10, hold: 1, perSide: true, weight: true,
+    how: ['Put one hand and knee on a bench (or a hand on a sturdy chair), back flat.',
+          'Hold a dumbbell in the other hand, arm hanging straight down.',
+          'Pull the dumbbell up toward your hip, elbow close to your side.',
+          'Lower slowly. Do all reps, then switch.'],
+    tip: 'Think about pulling with your elbow and squeezing your shoulder blade.'
+  },
+  'cable-row': {
+    name: 'Seated cable row', day: 'posterior', group: 'Upper back', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Sit tall with feet on the platform and knees slightly bent.',
+          'Hold the handle with arms straight.',
+          'Pull the handle to your belly, squeezing your shoulder blades together.',
+          'Return slowly until your arms are straight.'],
+    tip: 'Keep your chest up and don\'t rock back and forth.'
+  },
+  'lat-pulldown': {
+    name: 'Lat pulldown', day: 'posterior', group: 'Upper back', equip: 'machine', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Sit with your thighs snug under the pads.',
+          'Hold the bar a little wider than your shoulders.',
+          'Lean back slightly and pull the bar down to your upper chest.',
+          'Let it rise slowly until your arms are straight.'],
+    tip: 'Pull your shoulders down and back first. Never pull the bar behind your neck.'
+  },
+  'band-row': {
+    name: 'Band row', day: 'posterior', group: 'Upper back', equip: 'band', type: 'reps', reps: 12, hold: 2, weight: false,
+    how: ['Anchor a band at chest height (or loop it around your feet while seated).',
+          'Hold an end in each hand, arms straight out in front.',
+          'Pull your elbows back, squeezing your shoulder blades together.',
+          'Hold, then return slowly.'],
+    tip: 'Keep your shoulders down, away from your ears.'
+  },
+  'band-pull-apart': {
+    name: 'Band pull-apart', day: 'posterior', group: 'Upper back', equip: 'band', type: 'reps', reps: 15, hold: 2, weight: false,
+    how: ['Hold a band in front of you at shoulder height, hands shoulder-width apart.',
+          'Keeping your arms nearly straight, pull the band apart toward your chest.',
+          'Squeeze your shoulder blades and hold.',
+          'Return slowly.'],
+    tip: 'Great for posture. Use a lighter band if your shoulders shrug up.'
+  },
+  'reverse-fly': {
+    name: 'Reverse fly', day: 'posterior', group: 'Upper back', equip: 'db', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Sit on the end of a bench and lean forward with a flat back (or stand and hinge forward).',
+          'Hold light dumbbells hanging below your shoulders, elbows slightly bent.',
+          'Raise your arms out to the sides up to shoulder height.',
+          'Lower slowly.'],
+    tip: 'Works the back of the shoulders. Use light weights and go slowly.'
+  },
+  'face-pull': {
+    name: 'Face pull', day: 'posterior', group: 'Upper back', equip: 'band', type: 'reps', reps: 12, hold: 2, weight: false,
+    how: ['Anchor a band (or use a cable with a rope) at face height.',
+          'Hold the ends with your palms facing down.',
+          'Pull toward your face, bringing your elbows out and back.',
+          'Hold, then return slowly.'],
+    tip: 'Finish with your hands beside your ears, as if flexing your arms.'
+  },
+
+  'bent-over-row': {
+    name: 'Bent-over dumbbell row', day: 'posterior', group: 'Upper back', equip: 'db', type: 'reps', reps: 10, hold: 1, weight: true,
+    how: ['Hold a dumbbell in each hand. Bend your knees slightly and hinge forward with a flat back.',
+          'Let the weights hang below your shoulders, palms facing each other.',
+          'Pull both dumbbells up toward your hips, squeezing your shoulder blades.',
+          'Lower slowly.'],
+    tip: 'Keep your back flat and your neck in line. If your lower back tires, try the chest-supported row instead.'
+  },
+  'chest-supported-row': {
+    name: 'Chest-supported row', day: 'posterior', group: 'Upper back', equip: 'db', type: 'reps', reps: 10, hold: 1, weight: true,
+    how: ['Set a bench to a slight incline and lie face down with your chest on it.',
+          'Hold a dumbbell in each hand, arms hanging straight down.',
+          'Row the dumbbells up, bringing your elbows back past your body.',
+          'Lower slowly.'],
+    tip: 'The bench supports you, so this is easy on the lower back.'
+  },
+  'straight-arm-pulldown': {
+    name: 'Straight-arm pulldown', day: 'posterior', group: 'Upper back', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Stand facing a high cable with a straight bar or rope, feet hip-width apart.',
+          'Hold the bar with arms straight out in front at about eye level.',
+          'Keeping your arms straight, pull the bar down in an arc to your thighs.',
+          'Let it rise slowly back up.'],
+    tip: 'Keep a tiny bend in your elbows and don\'t lean back. You should feel it under your armpits (the lats).'
+  },
+  'close-grip-pulldown': {
+    name: 'Close-grip pulldown', day: 'posterior', group: 'Upper back', equip: 'machine', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Sit with your thighs under the pads and hold the bar with hands close together (or use a V-handle).',
+          'Lean back slightly and pull the handle down to your upper chest.',
+          'Squeeze your shoulder blades down and together.',
+          'Let it rise slowly until your arms are straight.'],
+    tip: 'Pull your shoulders down first, then bend your elbows.'
+  },
+  'band-reverse-fly': {
+    name: 'Band reverse fly', day: 'posterior', group: 'Upper back', equip: 'band', type: 'reps', reps: 12, hold: 2, weight: false,
+    how: ['Anchor a band at chest height and hold an end in each hand, facing the anchor.',
+          'Start with your arms straight out in front of you.',
+          'Pull your arms out wide and back, squeezing your shoulder blades.',
+          'Hold, then return slowly.'],
+    tip: 'Works the back of the shoulders, which is great for posture. Keep your shoulders down.'
+  },
+  'cable-rear-fly': {
+    name: 'Cable rear delt fly', day: 'posterior', group: 'Upper back', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Set both cables at shoulder height and stand in the middle.',
+          'Cross your arms: take the left cable in your right hand and the right cable in your left.',
+          'With arms nearly straight, pull your hands out wide and back.',
+          'Return slowly.'],
+    tip: 'Use a light weight. You should feel it in the back of your shoulders.'
+  },
+
+  /* ---------- Lower back ---------- */
+  'bird-dog': {
+    name: 'Bird dog', day: 'posterior', group: 'Lower back', equip: 'body', type: 'reps', reps: 8, hold: 3, perSide: true, weight: false,
+    how: ['Start on hands and knees, back flat.',
+          'Reach one arm forward and the opposite leg back until both are level with your body.',
+          'Hold, then return. Switch sides each rep.'],
+    tip: 'Move slowly. Imagine balancing a cup of tea on your lower back.'
+  },
+  'superman': {
+    name: 'Superman hold', day: 'posterior', group: 'Lower back', equip: 'body', type: 'hold', reps: 0, hold: 15, weight: false,
+    how: ['Lie face down with arms stretched overhead.',
+          'Gently lift your arms, chest and legs a few inches off the floor.',
+          'Hold, breathing steadily.'],
+    tip: 'Keep your neck long and look at the floor. Lift just a little; it doesn\'t need to be high.'
+  },
+  'back-extension': {
+    name: 'Back extension machine', day: 'posterior', group: 'Lower back', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Sit or position yourself with the pad across your upper back (or hips on a hyperextension bench).',
+          'Lean back (or lift up) by squeezing your glutes and lower back.',
+          'Hold, then return slowly.'],
+    tip: 'Move smoothly and don\'t over-arch at the end.'
+  },
+
+  /* ---------- Biceps ---------- */
+  'db-curl': {
+    name: 'Dumbbell curl', day: 'posterior', group: 'Biceps', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Stand or sit tall with a dumbbell in each hand, palms facing forward.',
+          'Keep your elbows by your sides.',
+          'Curl the weights up toward your shoulders.',
+          'Lower slowly.'],
+    tip: 'Don\'t swing. If you have to lean back, the weight is too heavy.'
+  },
+  'hammer-curl': {
+    name: 'Hammer curl', day: 'posterior', group: 'Biceps', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Hold dumbbells with palms facing each other, like holding hammers.',
+          'Keep your elbows by your sides.',
+          'Curl the weights up toward your shoulders.',
+          'Lower slowly.'],
+    tip: 'Easier on the wrists than regular curls for many people.'
+  },
+  'band-curl': {
+    name: 'Band curl', day: 'posterior', group: 'Biceps', equip: 'band', type: 'reps', reps: 12, hold: 1, weight: false,
+    how: ['Stand on the middle of a band and hold the ends, palms forward.',
+          'Keep your elbows by your sides.',
+          'Curl your hands up toward your shoulders.',
+          'Lower slowly.'],
+    tip: 'Step with feet wider apart to make it harder.'
+  },
+  'cable-curl': {
+    name: 'Cable curl', day: 'posterior', group: 'Biceps', equip: 'machine', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Set the cable at the lowest setting with a bar or rope.',
+          'Stand facing the machine, elbows by your sides.',
+          'Curl the handle up toward your shoulders.',
+          'Lower slowly.'],
+    tip: 'Keep your upper arms still.'
+  },
+
+  'incline-curl': {
+    name: 'Incline dumbbell curl', day: 'posterior', group: 'Biceps', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Set a bench to an incline and sit back against it.',
+          'Let the dumbbells hang straight down by your sides, palms forward.',
+          'Curl the weights up without moving your upper arms.',
+          'Lower slowly all the way down.'],
+    tip: 'Use lighter weights than for regular curls. The stretch at the bottom makes it harder.'
+  },
+
+  /* ---------- Calves ---------- */
+  'calf-raise': {
+    name: 'Standing calf raise', day: 'posterior', group: 'Calves', equip: 'db', type: 'reps', reps: 15, hold: 1, weight: true,
+    how: ['Stand tall holding a dumbbell in one hand and a chair or wall with the other.',
+          'Rise up onto your toes as high as you can.',
+          'Hold, then lower slowly.'],
+    tip: 'Standing on the edge of a step lets your heels drop lower for a bigger stretch.'
+  },
+
+  /* ================= DAY 2 — ANTERIOR CHAIN ================= */
+
+  /* ---------- Quads ---------- */
+  'goblet-squat': {
+    name: 'Goblet squat', day: 'anterior', group: 'Quads', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Hold one dumbbell upright against your chest with both hands.',
+          'Feet a little wider than your hips, toes turned slightly out.',
+          'Sit down between your heels, keeping your chest up.',
+          'Push through your whole foot to stand.'],
+    tip: 'Squat to a chair or bench behind you if you want a target for depth.'
+  },
+  'chair-squat': {
+    name: 'Squat to chair', day: 'anterior', group: 'Quads', equip: 'body', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Stand in front of a sturdy chair, feet hip-width apart.',
+          'Push your hips back and bend your knees to lightly touch the seat.',
+          'Stand straight back up without rocking.'],
+    tip: 'Hold dumbbells at your sides to make it harder.'
+  },
+  'step-up': {
+    name: 'Step-up', day: 'anterior', group: 'Quads', equip: 'db', type: 'reps', reps: 10, hold: 0, perSide: true, weight: true,
+    how: ['Stand facing a sturdy step or bench (hold a dumbbell in each hand, or none).',
+          'Place one whole foot on the step.',
+          'Push through that foot to stand up on the step.',
+          'Step back down slowly. Do all reps, then switch legs.'],
+    tip: 'Start with a low step and something to hold for balance. Let the top leg do the work.'
+  },
+  'split-squat': {
+    name: 'Split squat', day: 'anterior', group: 'Quads', equip: 'db', type: 'reps', reps: 8, hold: 0, perSide: true, weight: true,
+    how: ['Stand in a long stride, one foot forward and one back (hold a chair if needed).',
+          'Lower straight down by bending both knees.',
+          'Push through your front foot to come back up.',
+          'Do all reps, then switch legs.'],
+    tip: 'Your front knee should stay over your foot, not cave inward.'
+  },
+  'leg-press': {
+    name: 'Leg press', day: 'anterior', group: 'Quads', equip: 'machine', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Sit with your back flat on the pad, feet hip-width on the platform.',
+          'Release the safety and lower the platform by bending your knees.',
+          'Press back up without locking your knees.'],
+    tip: 'Don\'t let your lower back lift off the seat at the bottom.'
+  },
+  'leg-extension': {
+    name: 'Leg extension', day: 'anterior', group: 'Quads', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Sit with the pad on the front of your ankles and knees lined up with the pivot.',
+          'Straighten your legs.',
+          'Hold and squeeze your thighs, then lower slowly.'],
+    tip: 'Lighter weight and a slow pace are kinder to the knees.'
+  },
+  'forward-lunge': {
+    name: 'Forward lunge', day: 'anterior', group: 'Quads', equip: 'db', type: 'reps', reps: 8, hold: 0, perSide: true, weight: true,
+    how: ['Stand tall with a dumbbell in each hand (or none).',
+          'Take a big step forward and lower your back knee toward the floor.',
+          'Keep your chest up and your front knee over your foot.',
+          'Push off the front foot to step back to standing. Alternate legs or do one side at a time.'],
+    tip: 'Hold a chair or wall for balance if you need to. Take a shorter step if your knee complains.'
+  },
+  'db-squat': {
+    name: 'Dumbbell squat', day: 'anterior', group: 'Quads', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Stand with feet shoulder-width apart, a dumbbell in each hand at your sides.',
+          'Push your hips back and bend your knees as if sitting in a chair.',
+          'Go as low as is comfortable, keeping your chest up.',
+          'Push through your whole foot to stand.'],
+    tip: 'Keep your knees in line with your toes. Put a chair behind you as a depth target.'
+  },
+  'hack-squat': {
+    name: 'Hack squat machine', day: 'anterior', group: 'Quads', equip: 'machine', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Stand on the platform with your back and shoulders against the pads.',
+          'Place your feet shoulder-width apart, a little forward on the platform.',
+          'Release the safety handles and bend your knees to lower down.',
+          'Push through your feet to straighten up, without locking your knees.'],
+    tip: 'Start light. Feet higher on the platform is easier on the knees.'
+  },
+  'wall-sit': {
+    name: 'Wall sit', day: 'anterior', group: 'Quads', equip: 'body', type: 'hold', reps: 0, hold: 30, weight: false,
+    how: ['Stand with your back against a wall, feet about two feet out.',
+          'Slide down until your knees are bent (as low as is comfortable).',
+          'Hold, breathing steadily.'],
+    tip: 'You don\'t need to go down to 90 degrees. Slide higher to make it easier.'
+  },
+
+  /* ---------- Chest ---------- */
+  'db-press': {
+    name: 'Dumbbell chest press', day: 'anterior', group: 'Chest', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Lie on a bench (or the floor) with a dumbbell in each hand at chest level.',
+          'Press the weights straight up until your arms are nearly straight.',
+          'Lower slowly back to your chest.'],
+    tip: 'Keep your elbows at about a 45° angle from your body, not flared straight out.'
+  },
+  'db-fly': {
+    name: 'Dumbbell chest fly', day: 'anterior', group: 'Chest', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Lie on a bench (or the floor) holding dumbbells above your chest, palms facing each other.',
+          'With elbows slightly bent, open your arms out wide in an arc.',
+          'Stop when you feel a stretch across your chest.',
+          'Bring the weights back together, as if hugging a big tree.'],
+    tip: 'Use lighter weights than for presses. Keep the slight bend in your elbows the whole time.'
+  },
+  'machine-press': {
+    name: 'Chest press machine', day: 'anterior', group: 'Chest', equip: 'machine', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Adjust the seat so the handles are at mid-chest height.',
+          'Press the handles forward until your arms are nearly straight.',
+          'Return slowly.'],
+    tip: 'Keep your shoulders back against the pad.'
+  },
+  'pec-deck': {
+    name: 'Machine chest fly', day: 'anterior', group: 'Chest', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Sit tall with your arms on the pads or hands on the handles.',
+          'Bring your arms together in front of your chest.',
+          'Squeeze, then open slowly.'],
+    tip: 'Set the start position so you feel a gentle stretch, not a strain.'
+  },
+  'cable-fly': {
+    name: 'Cable chest fly', day: 'anterior', group: 'Chest', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Set both cables at shoulder height and stand in the middle, one foot forward.',
+          'With elbows slightly bent, bring your hands together in front of your chest.',
+          'Squeeze, then open slowly.'],
+    tip: 'Lean forward slightly from the hips for balance.'
+  },
+  'band-press': {
+    name: 'Band chest press', day: 'anterior', group: 'Chest', equip: 'band', type: 'reps', reps: 12, hold: 0, weight: false,
+    how: ['Wrap a band around your upper back (or anchor it behind you at chest height).',
+          'Hold the ends at chest level.',
+          'Push your hands forward until your arms are straight.',
+          'Return slowly.'],
+    tip: 'Stand in a staggered stance for balance.'
+  },
+  'band-fly': {
+    name: 'Band chest fly', day: 'anterior', group: 'Chest', equip: 'band', type: 'reps', reps: 12, hold: 1, weight: false,
+    how: ['Anchor a band behind you at chest height and hold an end in each hand, arms out wide.',
+          'With a slight bend in your elbows, bring your hands together in front of you.',
+          'Squeeze, then open slowly.'],
+    tip: 'Step farther from the anchor to make it harder.'
+  },
+  'incline-pushup': {
+    name: 'Incline push-up', day: 'anterior', group: 'Chest', equip: 'body', type: 'reps', reps: 10, hold: 0, weight: false,
+    how: ['Put your hands on a counter, bench or sturdy table, a bit wider than your shoulders.',
+          'Walk your feet back so your body is in a straight line.',
+          'Lower your chest toward the edge, then push back up.'],
+    tip: 'The higher the surface, the easier it is. Work your way lower over time.'
+  },
+
+  'incline-press': {
+    name: 'Incline dumbbell press', day: 'anterior', group: 'Chest', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Set a bench to a low incline and sit back with a dumbbell in each hand at chest level.',
+          'Press the weights up until your arms are nearly straight.',
+          'Lower slowly back to your chest.'],
+    tip: 'Works the upper chest. A low incline (about 30°) is enough.'
+  },
+  'incline-fly': {
+    name: 'Incline dumbbell fly', day: 'anterior', group: 'Chest', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Lie back on an incline bench holding dumbbells above your chest, palms facing each other.',
+          'With elbows slightly bent, open your arms out wide in an arc.',
+          'Stop when you feel a stretch across your chest.',
+          'Bring the weights back together over your chest.'],
+    tip: 'Use lighter weights than for presses and keep the slight elbow bend.'
+  },
+  'pullover': {
+    name: 'Dumbbell pullover', day: 'anterior', group: 'Chest', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Lie on a bench holding one dumbbell with both hands above your chest.',
+          'Keeping your arms nearly straight, lower the weight back behind your head.',
+          'Go only as far as your shoulders are comfortable.',
+          'Pull the weight back up over your chest.'],
+    tip: 'Use a light weight and move slowly. Skip this one if overhead movements bother your shoulders.'
+  },
+
+  /* ---------- Shoulders ---------- */
+  'db-shoulder-press': {
+    name: 'Seated shoulder press', day: 'anterior', group: 'Shoulders', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Sit tall with back support, dumbbells at shoulder height, palms forward.',
+          'Press the weights up overhead until your arms are nearly straight.',
+          'Lower slowly back to shoulder height.'],
+    tip: 'Don\'t arch your lower back. If overhead hurts, try palms facing each other.'
+  },
+  'lateral-raise': {
+    name: 'Lateral raise', day: 'anterior', group: 'Shoulders', equip: 'db', type: 'reps', reps: 10, hold: 1, weight: true,
+    how: ['Stand or sit tall with light dumbbells at your sides.',
+          'With elbows slightly bent, raise your arms out to the sides up to shoulder height.',
+          'Hold, then lower slowly.'],
+    tip: 'Lead with your elbows and keep your shoulders down. Light weights work best here.'
+  },
+  'front-raise': {
+    name: 'Front raise', day: 'anterior', group: 'Shoulders', equip: 'db', type: 'reps', reps: 10, hold: 1, weight: true,
+    how: ['Stand tall with light dumbbells in front of your thighs.',
+          'Raise your arms straight in front of you up to shoulder height.',
+          'Hold, then lower slowly.'],
+    tip: 'Alternate arms if doing both at once feels too heavy.'
+  },
+  'machine-shoulder-press': {
+    name: 'Shoulder press machine', day: 'anterior', group: 'Shoulders', equip: 'machine', type: 'reps', reps: 12, hold: 0, weight: true,
+    how: ['Adjust the seat so the handles start at shoulder height.',
+          'Press up until your arms are nearly straight.',
+          'Lower slowly.'],
+    tip: 'Keep your back against the pad.'
+  },
+  'band-overhead-press': {
+    name: 'Band overhead press', day: 'anterior', group: 'Shoulders', equip: 'band', type: 'reps', reps: 12, hold: 0, weight: false,
+    how: ['Stand on the middle of a band, holding the ends at shoulder height.',
+          'Press your hands up overhead.',
+          'Lower slowly back to your shoulders.'],
+    tip: 'Squeeze your glutes and stand tall so your back doesn\'t arch.'
+  },
+
+  /* ---------- Triceps ---------- */
+  'oh-tricep': {
+    name: 'Overhead triceps extension', day: 'anterior', group: 'Triceps', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Sit tall holding one dumbbell with both hands above your head.',
+          'Keeping your elbows pointing up, lower the weight behind your head.',
+          'Straighten your arms to lift it back up.'],
+    tip: 'Keep your elbows close in. Use a light weight to start.'
+  },
+  'tricep-pushdown': {
+    name: 'Triceps pushdown', day: 'anterior', group: 'Triceps', equip: 'machine', type: 'reps', reps: 12, hold: 1, weight: true,
+    how: ['Stand facing a high cable (or a band anchored high) holding a bar or rope.',
+          'Keep your elbows tucked by your sides.',
+          'Push down until your arms are straight.',
+          'Hold, then let it rise slowly to about chest height.'],
+    tip: 'Only your forearms should move.'
+  },
+
+  'tricep-kickback': {
+    name: 'Triceps kickback', day: 'anterior', group: 'Triceps', equip: 'db', type: 'reps', reps: 10, hold: 1, perSide: true, weight: true,
+    how: ['Put one hand and knee on a bench, back flat, a dumbbell in the other hand.',
+          'Lift your elbow so your upper arm is level with your body.',
+          'Straighten your arm behind you, keeping your upper arm still.',
+          'Hold, then lower slowly. Do all reps, then switch.'],
+    tip: 'Only your forearm moves. Use a light weight.'
+  },
+  'lying-tricep': {
+    name: 'Lying triceps extension', day: 'anterior', group: 'Triceps', equip: 'db', type: 'reps', reps: 10, hold: 0, weight: true,
+    how: ['Lie on a bench holding dumbbells straight above your chest, palms facing each other.',
+          'Keeping your upper arms still, bend your elbows to lower the weights beside your head.',
+          'Straighten your arms to lift them back up.'],
+    tip: 'Go slowly and use a light weight. Keep your elbows pointing at the ceiling.'
+  },
+
+  /* ---------- Core ---------- */
+  'plank': {
+    name: 'Plank', day: 'anterior', group: 'Core', equip: 'body', type: 'hold', reps: 0, hold: 20, weight: false,
+    how: ['Rest on your forearms and toes (or knees), elbows under your shoulders.',
+          'Make a straight line from your head to your heels (or knees).',
+          'Tighten your stomach and hold, breathing steadily.'],
+    tip: 'Easier: do it with your forearms on a bench or counter. Don\'t let your hips sag.'
+  },
+  'side-plank': {
+    name: 'Side plank', day: 'anterior', group: 'Core', equip: 'body', type: 'hold', reps: 0, hold: 15, perSide: true, weight: false,
+    how: ['Lie on your side propped on your forearm, elbow under your shoulder.',
+          'Stack your feet (or bend your knees and rest on the bottom knee to make it easier).',
+          'Lift your hips so your body is in a straight line, and hold.',
+          'Halfway through, switch sides.'],
+    tip: 'Keep your hips up and don\'t let them sag. The knees-down version is a great place to start.'
+  },
+  'crunch': {
+    name: 'Crunch', day: 'anterior', group: 'Core', equip: 'body', type: 'reps', reps: 12, hold: 1, weight: false,
+    how: ['Lie on your back with knees bent and feet flat.',
+          'Rest your hands across your chest or lightly behind your head.',
+          'Tighten your stomach and lift your shoulders off the floor.',
+          'Hold, then lower slowly.'],
+    tip: 'Don\'t pull on your neck. Look at the ceiling and lift with your stomach.'
+  },
+  'wood-chop': {
+    name: 'Cable wood chop', day: 'anterior', group: 'Core', equip: 'machine', type: 'reps', reps: 10, hold: 0, perSide: true, weight: true,
+    how: ['Set a cable high and stand side-on to it, feet wide. Hold the handle with both hands.',
+          'Pull the handle down and across your body toward your opposite knee.',
+          'Turn your chest and pivot your back foot as you pull, keeping your arms fairly straight.',
+          'Return slowly. Do all reps, then face the other way.'],
+    tip: 'The turn comes from your middle and hips. Can also be done with a band anchored high.'
+  },
+  'dead-bug': {
+    name: 'Dead bug', day: 'anterior', group: 'Core', equip: 'body', type: 'reps', reps: 8, hold: 2, perSide: true, weight: false,
+    how: ['Lie on your back, arms pointing at the ceiling, knees bent above your hips.',
+          'Press your lower back gently into the floor.',
+          'Slowly lower one arm overhead and the opposite leg toward the floor.',
+          'Hold, return, and switch sides.'],
+    tip: 'Keep your lower back on the floor. Make the movement smaller if it lifts.'
+  },
+  'pallof-press': {
+    name: 'Pallof press', day: 'anterior', group: 'Core', equip: 'band', type: 'reps', reps: 10, hold: 3, perSide: true, weight: false,
+    how: ['Anchor a band at chest height and stand side-on to it.',
+          'Hold the band at your chest with both hands.',
+          'Press it straight out in front of you without letting it pull you around.',
+          'Hold, bring it back. Do all reps, then face the other way.'],
+    tip: 'The work is in not twisting. Step farther away to make it harder.'
+  }
+};
+
+/* =====================================================================
+   3. YOUR STARTING PLAN (you can change it all in the app)
+   ===================================================================== */
+const DEFAULT_PLAN = {
+  posterior: ['rdl', 'leg-curl-lying', 'hip-thrust', 'lat-pulldown', 'db-row', 'band-pull-apart', 'db-curl'],
+  anterior: ['goblet-squat', 'step-up', 'leg-extension', 'db-press', 'db-fly', 'db-shoulder-press', 'lateral-raise', 'plank']
+};
+const DEFAULT_SETS = 3;
+
+/* =====================================================================
+   3b. EXERCISE PICTURES
+   ---------------------------------------------------------------------
+   Each exercise has two pictures in the "images" folder, named after the
+   exercise id: start position (-0) and end position (-1), for example
+   images/rdl-0.jpg and images/rdl-1.jpg. Photos are from the public-domain
+   Free Exercise DB (github.com/yuhonas/free-exercise-db). The few exercises
+   it doesn't have are simple drawings (.svg files).
+   To use your own picture, replace those two files (keep the same names).
+   ===================================================================== */
+const DRAWINGS = ['clamshell', 'bird-dog', 'wall-sit'];
+const PHOTO_NOTES = {
+  'single-leg-rdl': 'Photo shows a kettlebell. A dumbbell works the same way, and you can hold a chair.',
+  'band-ham-curl': 'Photo shows a leg curl machine. With a band it\'s the same movement.',
+  'hip-thrust': 'Photo shows a barbell. Rest a dumbbell across your hips instead.',
+  'bridge-hold': 'Lift up into the top position and hold it there.',
+  'band-row': 'Photo shows a cable machine. With a band it\'s the same movement.',
+  'band-curl': 'Photo shows dumbbells. With a band it\'s the same movement.',
+  'band-walk': 'Step sideways with the band around your legs.',
+  'goblet-squat': 'Photo shows a kettlebell. Hold one dumbbell upright the same way.',
+  'chair-squat': 'Dumbbells are optional.',
+  'split-squat': 'Stay in the split stance and go straight down and up.',
+  'band-press': 'Photo shows cables. With a band it\'s the same movement.',
+  'pallof-press': 'Photo shows a cable machine. A band works the same way.',
+  'plank': 'Get into position from your knees, then hold.',
+  'side-plank': 'Knees-down version: bend your knees and rest on the bottom knee.'
+};
+// Words used for the "Watch a video" search (otherwise the exercise name is used)
+const VIDEO_SEARCH = {
+  'rdl': 'dumbbell romanian deadlift', 'band-ham-curl': 'standing resistance band hamstring curl',
+  'band-walk': 'resistance band lateral walk', 'superman': 'superman exercise lower back',
+  'kickback': 'resistance band glute kickback', 'face-pull': 'resistance band face pull',
+  'band-row': 'resistance band seated row', 'band-press': 'resistance band chest press',
+  'band-fly': 'resistance band chest fly', 'band-overhead-press': 'resistance band overhead press',
+  'band-curl': 'resistance band bicep curl', 'step-up': 'dumbbell step up', 'clamshell': 'banded clamshell exercise',
+  'reverse-fly': 'seated dumbbell reverse fly', 'oh-tricep': 'seated dumbbell overhead triceps extension',
+  'pallof-press': 'resistance band pallof press',
+  'wood-chop': 'cable wood chop high to low', 'hack-squat': 'hack squat machine', 'pullover': 'dumbbell pullover',
+  'band-reverse-fly': 'resistance band reverse fly', 'donkey-kick': 'donkey kick glute exercise',
+  'reverse-hyper': 'reverse hyperextension machine', 'straight-arm-pulldown': 'cable straight arm pulldown'
+};
+const photoSrc = (id, n) => `images/${id}-${n}.${DRAWINGS.includes(id) ? 'svg' : 'jpg'}`;
+const hideOnError = `onerror="this.parentNode.hidden=true"`;
+function photoHtml(id, { caption = true } = {}) {
+  const ex = EXERCISES[id];
+  return `<figure class="photo" aria-label="${esc(ex.name)}: start and end position">
+      <img src="${photoSrc(id, 0)}" alt="${esc(ex.name)}, start position" ${hideOnError}>
+      <img class="second" src="${photoSrc(id, 1)}" alt="${esc(ex.name)}, end position" ${hideOnError}>
+    </figure>${caption && PHOTO_NOTES[id] ? `<p class="photo-caption">📷 ${esc(PHOTO_NOTES[id])}</p>` : ''}`;
+}
+function thumbHtml(id, tag = 'span') {
+  return `<${tag} class="thumb" ${tag === 'button' ? `data-action="how" data-ex="${id}" aria-label="How to do ${esc(EXERCISES[id].name)}"` : 'aria-hidden="true"'}>
+    <img src="${photoSrc(id, 1)}" alt="" loading="lazy" ${hideOnError}></${tag}>`;
+}
+function videoHtml(id) {
+  const q = VIDEO_SEARCH[id] || `${EXERCISES[id].name} exercise`;
+  return `<a class="btn small video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q + ' proper form')}" target="_blank" rel="noopener">▶ Watch a video</a> <span class="small muted">opens YouTube (needs internet)</span>`;
+}
+
+/* =====================================================================
+   4. SAVED DATA (kept on this device only, in the browser)
+   ===================================================================== */
+const STORAGE_KEY = 'strengthDays.v1';
+const DEFAULT_SETTINGS = {
+  name: '', unit: 'lb', textSize: 'large', theme: 'auto', sound: true, voice: true,
+  getReady: 10, restSets: 60, restEx: 90, welcomed: false
+};
+
+function newPlanItem(exId, sets = DEFAULT_SETS) {
+  const ex = EXERCISES[exId];
+  return { ex: exId, sets, reps: ex.reps || 0, hold: ex.hold || 0, weight: null, notes: '' };
+}
+function defaultPlan() {
+  return { posterior: DEFAULT_PLAN.posterior.map(id => newPlanItem(id)), anterior: DEFAULT_PLAN.anterior.map(id => newPlanItem(id)) };
+}
+function normalizeData(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const plan = d.plan && typeof d.plan === 'object' ? d.plan : defaultPlan();
+  for (const day of Object.keys(DAYS)) {
+    plan[day] = (Array.isArray(plan[day]) ? plan[day] : []).filter(p => p && EXERCISES[p.ex]);
+  }
+  return {
+    settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
+    plan,
+    history: Array.isArray(d.history) ? d.history : []
+  };
+}
+function loadData() {
+  try { return normalizeData(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); }
+  catch (e) { return normalizeData(null); }
+}
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  catch (e) { toast('Could not save on this device. Try Settings → Download a backup.'); }
+}
+let data = loadData();
+
+/* =====================================================================
+   5. SMALL HELPERS
+   ===================================================================== */
+const $ = (sel, root = document) => root.querySelector(sel);
+const mainEl = $('#main'), playerEl = $('#player'), modalEl = $('#modal');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const dayLabel = day => `Day ${DAYS[day].num}: ${DAYS[day].name}`;
+
+function dayKey(d) {
+  d = new Date(d);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function startOfWeek(d = new Date()) {           // weeks start on Monday
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function fmtSec(sec) {                           // 90 -> "1 min 30 sec"
+  sec = Math.round(sec);
+  if (sec < 60) return `${sec} sec`;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return s ? `${m} min ${s} sec` : `${m} min`;
+}
+function fmtSpoken(sec) {
+  sec = Math.round(sec);
+  if (sec < 60) return plural(sec, 'second');
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return s ? `${plural(m, 'minute')} ${plural(s, 'second')}` : plural(m, 'minute');
+}
+function fmtClock(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+}
+function fmtMinutes(sec) {
+  const m = Math.round(sec / 60);
+  return m < 1 ? 'under a minute' : `${m} min`;
+}
+const fmtNum = n => String(Math.round(n * 10) / 10);
+function fmtWeight(w, unit = data.settings.unit) { return w ? `${fmtNum(w)} ${unit}` : ''; }
+
+// "10 reps, hold 2 sec" / "Hold 30 sec" / "8 reps each side"
+function targetText(item) {
+  const ex = EXERCISES[item.ex];
+  if (ex.type === 'hold') return `Hold ${fmtSec(item.hold)}${ex.perSide ? ' each side' : ''}`;
+  let t = `${item.reps} reps${ex.perSide ? ' each side' : ''}`;
+  if (item.hold > 0) t += `, hold ${item.hold} sec each`;
+  return t;
+}
+function setSeconds(item) {
+  const ex = EXERCISES[item.ex], sides = ex.perSide ? 2 : 1;
+  return ex.type === 'hold' ? item.hold * sides + 10 : item.reps * (3 + (item.hold || 0)) * sides;
+}
+function planSeconds(day) {
+  const items = data.plan[day];
+  let t = 0;
+  items.forEach((it, i) => {
+    t += setSeconds(it) * it.sets + data.settings.restSets * (it.sets - 1);
+    if (i < items.length - 1) t += data.settings.restEx;
+  });
+  return t;
+}
+function friendlyDate(d) {
+  const k = dayKey(d), today = new Date(), y = new Date();
+  y.setDate(y.getDate() - 1);
+  if (k === dayKey(today)) return 'Today';
+  if (k === dayKey(y)) return 'Yesterday';
+  return new Date(d).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric',
+    year: new Date(d).getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+}
+function doneThisWeek(day) {
+  const start = startOfWeek();
+  return data.history.filter(h => h.day === day && new Date(h.date) >= start)
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+}
+// Number of weeks in a row with both Day 1 and Day 2 done
+function weekStreak() {
+  const weeks = {};
+  for (const h of data.history) {
+    const k = dayKey(startOfWeek(new Date(h.date)));
+    (weeks[k] = weeks[k] || new Set()).add(h.day);
+  }
+  const full = k => weeks[k] && weeks[k].has('posterior') && weeks[k].has('anterior');
+  const w = startOfWeek();
+  if (!full(dayKey(w))) w.setDate(w.getDate() - 7);   // this week isn't over yet
+  let n = 0;
+  while (full(dayKey(w))) { n++; w.setDate(w.getDate() - 7); }
+  return n;
+}
+function nextDay() {
+  const p = doneThisWeek('posterior').length, a = doneThisWeek('anterior').length;
+  if (p && !a) return 'anterior';
+  if (a && !p) return 'posterior';
+  const last = [...data.history].sort((x, y) => new Date(y.date) - new Date(x.date))[0];
+  return last && last.day === 'posterior' ? 'anterior' : 'posterior';
+}
+const FEELINGS = { easy: ['😌', 'Easy'], right: ['🙂', 'Just right'], hard: ['😅', 'Hard'] };
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ---------- Pop-up windows ---------- */
+let modalResolve = null, modalReturnFocus = null;
+function openModal(html, { focus = true } = {}) {
+  if (modalEl.hidden) modalReturnFocus = document.activeElement;
+  modalEl.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">${html}</div>`;
+  modalEl.hidden = false;
+  const first = modalEl.querySelector('input, textarea, select, button');
+  if (focus && first) first.focus();
+}
+function closeModal() {
+  modalEl.hidden = true;
+  modalEl.innerHTML = '';
+  if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+}
+function ask(title, text, buttons) {
+  return new Promise(resolve => {
+    modalResolve = resolve;
+    openModal(`<h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}
+      <div class="modal-actions">${buttons.map(b =>
+        `<button class="btn big ${b.cls || ''}" data-action="modal-answer" data-value="${esc(b.value)}">${esc(b.label)}</button>`).join('')}
+      </div>`);
+  });
+}
+function answerModal(value) {
+  const r = modalResolve;
+  modalResolve = null;
+  closeModal();
+  if (r) r(value);
+}
+
+/* ---------- Sound, voice and keeping the screen on ---------- */
+let audioCtx = null;
+function initAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AC) audioCtx = new AC();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) { /* no sound available */ }
+}
+function beep(freq = 660, dur = 0.15, vol = 0.25) {
+  if (!data.settings.sound || !audioCtx) return;
+  try {
+    const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  } catch (e) { /* ignore */ }
+}
+function speak(text) {
+  if (!data.settings.voice || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
+  } catch (e) { /* ignore */ }
+}
+function stopSpeaking() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+
+let wakeLock = null;
+async function keepScreenOn() {
+  try { if ('wakeLock' in navigator && !wakeLock) {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; });
+  } } catch (e) { /* not supported or not allowed */ }
+}
+function letScreenSleep() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && session && !session.finished) keepScreenOn();
+});
+
+/* =====================================================================
+   6. SCREENS
+   ===================================================================== */
+let view = { tab: 'home' };
+let chooser = null;    // state of the "add / swap exercise" pop-up
+
+function applySettings() {
+  const s = data.settings, root = document.documentElement;
+  root.dataset.size = s.textSize;
+  if (s.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = s.theme;
+}
+function parseHash() {
+  const tab = location.hash.replace(/^#\/?/, '').split('/')[0];
+  return { tab: ['home', 'posterior', 'anterior', 'progress', 'settings'].includes(tab) ? tab : 'home' };
+}
+function go(hash) {
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+window.addEventListener('hashchange', () => { view = parseHash(); render(); window.scrollTo(0, 0); });
+
+function render() {
+  applySettings();
+  const screens = {
+    home: ['Strength Days', renderHome],
+    posterior: ['Day 1', () => renderDay('posterior')],
+    anterior: ['Day 2', () => renderDay('anterior')],
+    progress: ['My progress', renderProgress],
+    settings: ['Settings', renderSettings]
+  };
+  const [title, fn] = screens[view.tab];
+  $('#page-title').textContent = title;
+  document.title = view.tab === 'home' ? 'Strength Days' : `${title} · Strength Days`;
+  mainEl.innerHTML = fn();
+  document.querySelectorAll('.tabs a').forEach(a => {
+    if (a.dataset.tab === view.tab) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+/* ---------- Home ---------- */
+function dayCard(day, featured) {
+  const d = DAYS[day], n = data.plan[day].length;
+  return `<section class="card day${d.num}">
+    <p class="eyebrow">${featured ? 'Up next · ' : ''}Day ${d.num}</p>
+    <h2 style="margin:0">${d.name}</h2>
+    <p class="muted" style="margin:.1rem 0 .6rem">${d.short} · about ${Math.max(1, Math.round(planSeconds(day) / 60))} min · ${plural(n, 'exercise')}</p>
+    <p>${d.blurb}</p>
+    <div class="row">
+      <button class="btn ${featured ? 'primary big' : ''} grow" data-action="start" data-day="${day}">▶ Start Day ${d.num}</button>
+      <a class="btn grow" href="#/${day}">See / change exercises</a>
+    </div>
+  </section>`;
+}
+function weekRows() {
+  return Object.keys(DAYS).map(day => {
+    const done = doneThisWeek(day), d = DAYS[day];
+    const when = done.length ? `Done ${done.map(h => new Date(h.date).toLocaleDateString(undefined, { weekday: 'long' })).join(' & ')}` : 'Not yet';
+    return `<div class="week-row ${done.length ? 'done' : ''}">
+      <span class="check" aria-hidden="true">${done.length ? '✓' : ''}</span>
+      <div><strong>Day ${d.num}: ${d.name}</strong><br><span class="muted small">${when}</span></div></div>`;
+  }).join('');
+}
+function renderHome() {
+  const s = data.settings, hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const both = doneThisWeek('posterior').length && doneThisWeek('anterior').length;
+  const streak = weekStreak();
+  const nd = nextDay(), other = nd === 'posterior' ? 'anterior' : 'posterior';
+  return `<div class="stack">
+    <p style="font-size:1.15rem;margin:0">${greet}${s.name ? ', ' + esc(s.name) : ''}!</p>
+    ${both ? `<section class="card soft"><p style="margin:0">🎉 <strong>Both days done this week. Well done!</strong> Rest up, or do another round if you feel like it.</p></section>` : ''}
+    ${dayCard(nd, !both)}
+    <section class="card" aria-label="This week">
+      <h2>This week</h2>
+      ${weekRows()}
+      ${streak > 0 ? `<p style="margin:.6rem 0 0">🔥 <strong>${plural(streak, 'week')} in a row</strong> with both days done.</p>` : ''}
+    </section>
+    ${dayCard(other, false)}
+    <p class="muted small center" style="margin-top:1.5rem">Warm up for 5 minutes first. Stop if anything hurts, and check with your doctor before starting a new exercise routine.</p>
+  </div>`;
+}
+
+/* ---------- Day 1 / Day 2: your exercises ---------- */
+function fieldCfg(field, ex) {
+  const unit = data.settings.unit;
+  switch (field) {
+    case 'sets': return { label: 'Sets', step: 1, min: 1, max: 10, unit: '' };
+    case 'reps': return { label: 'Reps', step: 1, min: 1, max: 100, unit: ex.perSide ? 'each side' : '' };
+    case 'hold': return ex.type === 'hold'
+      ? { label: 'Hold', step: 5, min: 5, max: 600, unit: ex.perSide ? 'sec, each side' : 'seconds' }
+      : { label: 'Hold', step: 1, min: 0, max: 30, unit: 'sec, each rep' };
+    case 'weight': return { label: 'Weight', step: unit === 'kg' ? 1 : 2.5, min: 0, max: 1000, unit };
+  }
+}
+function stepperHtml(day, i, field) {
+  const item = data.plan[day][i], ex = EXERCISES[item.ex], c = fieldCfg(field, ex);
+  const v = item[field];
+  const attrs = `data-day="${day}" data-i="${i}" data-f="${field}"`;
+  return `<div class="stepper"><span class="lbl">${c.label}${c.unit ? `<small>${c.unit}</small>` : ''}</span><div class="ctl">
+    <button class="btn" data-action="adj" ${attrs} data-d="-1" aria-label="Less: ${c.label}">−</button>
+    <input type="number" inputmode="decimal" min="${c.min}" max="${c.max}" step="any" ${attrs}
+      value="${v === null || v === undefined || v === '' ? '' : fmtNum(v)}" placeholder="—" aria-label="${c.label}">
+    <button class="btn" data-action="adj" ${attrs} data-d="1" aria-label="More: ${c.label}">+</button></div></div>`;
+}
+function itemSteppers(day, i, { withSets = true } = {}) {
+  const ex = EXERCISES[data.plan[day][i].ex];
+  return `<div class="steppers">
+    ${withSets ? stepperHtml(day, i, 'sets') : ''}
+    ${ex.type === 'reps' ? stepperHtml(day, i, 'reps') : ''}
+    ${stepperHtml(day, i, 'hold')}
+    ${ex.weight ? stepperHtml(day, i, 'weight') : ''}
+  </div>`;
+}
+function renderDay(day) {
+  const d = DAYS[day], items = data.plan[day];
+  return `<div class="stack day${d.num}">
+    <div>
+      <p class="eyebrow">Day ${d.num} · ${d.short}</p>
+      <h2 style="margin:0;font-size:1.5rem">${d.name}</h2>
+      <p class="muted" style="margin:.3rem 0 0">${d.blurb}</p>
+    </div>
+    <button class="btn primary big block" data-action="start" data-day="${day}" ${items.length ? '' : 'disabled'}>▶ Start Day ${d.num} (about ${Math.max(1, Math.round(planSeconds(day) / 60))} min)</button>
+    <p class="muted small" style="margin:0">Use <strong>+</strong> and <strong>−</strong> to change sets, reps, hold time and weight. Changes are saved straight away.</p>
+    ${items.map((it, i) => {
+      const ex = EXERCISES[it.ex];
+      return `<article class="card plan-item day${d.num}">
+        <div class="pi-head">
+          ${thumbHtml(it.ex, 'button')}
+          <div class="grow"><h3>${i + 1}. ${esc(ex.name)}</h3>
+            <p class="sub muted small" style="margin-bottom:0">${ex.group} · ${EQUIPMENT[ex.equip]}${ex.perSide ? ' · each side' : ''}</p></div>
+        </div>
+        <div style="height:.8rem"></div>
+        ${itemSteppers(day, i)}
+        <label class="field notes-field"><span class="small">Notes for myself</span>
+          <input type="text" data-day="${day}" data-i="${i}" data-f="notes" value="${esc(it.notes)}" maxlength="80" placeholder="e.g. seat height 4, green band"></label>
+        <div class="row pi-actions">
+          <button class="btn" data-action="how" data-ex="${it.ex}">ⓘ How to</button>
+          <button class="btn" data-action="swap" data-day="${day}" data-i="${i}">⇄ Swap</button>
+          <button class="btn" data-action="move" data-day="${day}" data-i="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn" data-action="move" data-day="${day}" data-i="${i}" data-d="1" aria-label="Move down" ${i === items.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn danger" data-action="remove" data-day="${day}" data-i="${i}" aria-label="Remove ${esc(ex.name)}">✕</button>
+        </div>
+      </article>`;
+    }).join('')}
+    ${items.length ? '' : '<p class="muted center">No exercises yet. Add some below.</p>'}
+    <button class="btn big block" data-action="add" data-day="${day}">➕ Add an exercise</button>
+  </div>`;
+}
+
+/* ---------- Add / swap exercise pop-up ---------- */
+function renderChooser() {
+  const { day, swapIndex, equip } = chooser, d = DAYS[day];
+  const inPlan = new Set(data.plan[day].map(p => p.ex));
+  const swapping = swapIndex !== null ? EXERCISES[data.plan[day][swapIndex].ex] : null;
+  const list = Object.entries(EXERCISES).filter(([, ex]) => ex.day === day && (equip === 'all' || ex.equip === equip));
+  const groups = d.groups.map(g => {
+    const exs = list.filter(([, ex]) => ex.group === g);
+    if (!exs.length) return '';
+    return `<h3 style="margin:1.1rem 0 .5rem">${g}</h3><div class="pick-list">${exs.map(([id, ex]) => {
+      const already = inPlan.has(id);
+      return `<button class="pick" data-action="pick" data-ex="${id}" ${already ? 'disabled' : ''}>
+        ${thumbHtml(id)}
+        <span class="grow"><strong>${esc(ex.name)}</strong><br>
+        <span class="small muted">${EQUIPMENT[ex.equip]} · ${ex.type === 'hold' ? `hold ${ex.hold} sec` : `${ex.reps} reps`}${ex.perSide ? ' each side' : ''}${already ? ' · already in your plan' : ''}</span></span>
+        <span aria-hidden="true">${already ? '✓' : '＋'}</span></button>`;
+    }).join('')}</div>`;
+  }).join('');
+  openModal(`<h2>${swapping ? `Swap “${esc(swapping.name)}” for…` : `Add to Day ${d.num}`}</h2>
+    <div class="chips" role="group" aria-label="Equipment">
+      ${[['all', 'All'], ...Object.entries(EQUIPMENT)].map(([k, l]) =>
+        `<button class="chip" data-action="chooser-equip" data-value="${k}" aria-pressed="${equip === k}">${l}</button>`).join('')}
+    </div>
+    ${groups || '<p class="muted">No exercises with that equipment for this day.</p>'}
+    <div class="modal-actions"><button class="btn big" data-action="modal-close">Cancel</button></div>`, { focus: false });
+}
+
+function showHowTo(exId) {
+  const ex = EXERCISES[exId];
+  openModal(`<h2>${esc(ex.name)}</h2>
+    <p class="muted small">Day ${DAYS[ex.day].num} · ${ex.group} · ${EQUIPMENT[ex.equip]}</p>
+    ${photoHtml(exId)}
+    ${videoHtml(exId)}
+    <ol class="how" style="margin-top:1rem">${ex.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
+    ${ex.tip ? `<div class="tip">💡 ${esc(ex.tip)}</div>` : ''}
+    <div class="modal-actions"><button class="btn big" data-action="modal-close">Close</button></div>`, { focus: false });
+  modalEl.querySelector('.modal-card').scrollTop = 0;
+}
+
+/* ---------- Progress ---------- */
+function resultText(r) {
+  const ex = EXERCISES[r.ex];
+  const per = ex && ex.perSide ? ' each side' : '';
+  const t = r.type === 'hold' ? `${fmtSec(r.hold)} hold${per}` : `${r.reps} reps${per}${r.hold ? ` (hold ${r.hold}s)` : ''}`;
+  if (r.weights && new Set(r.weights).size > 1) return t + ` @ ${r.weights.map(fmtNum).join(', ')} ${r.unit}`;
+  return t + (r.weight ? ` @ ${fmtWeight(r.weight, r.unit)}` : '');
+}
+function renderProgress() {
+  const all = [...data.history].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const totalSec = all.reduce((a, h) => a + (h.seconds || 0), 0);
+  const weekCount = doneThisWeek('posterior').length + doneThisWeek('anterior').length;
+
+  // First and latest result for each exercise
+  const byEx = {};
+  for (const h of all) for (const r of h.results || []) {
+    if (!r.setsDone || !EXERCISES[r.ex]) continue;
+    byEx[r.ex] = byEx[r.ex] || { first: r, last: r, count: 0 };
+    byEx[r.ex].last = r;
+    byEx[r.ex].count++;
+  }
+  const progressFor = day => Object.entries(byEx).filter(([id]) => EXERCISES[id].day === day).map(([id, p]) => {
+    const changed = resultText(p.first) !== resultText(p.last);
+    return `<div class="prog-line"><strong>${esc(EXERCISES[id].name)}</strong> <span class="badge">${plural(p.count, 'time')}</span><br>
+      <span class="small">${changed ? `${esc(resultText(p.first))} → <span class="up">${esc(resultText(p.last))}</span>` : esc(resultText(p.last))}</span></div>`;
+  }).join('');
+  const p1 = progressFor('posterior'), p2 = progressFor('anterior');
+
+  // Workout log, newest first
+  let lastDay = '', items = '';
+  for (const h of [...all].reverse()) {
+    const k = dayKey(h.date);
+    if (k !== lastDay) {
+      if (lastDay) items += '</div>';
+      items += `<p class="date-head">${esc(friendlyDate(h.date))}</p><div class="card" style="padding:.2rem 1rem">`;
+      lastDay = k;
+    }
+    const feel = h.feeling && FEELINGS[h.feeling];
+    const res = (h.results || []).filter(r => r.setsDone);
+    items += `<div class="entry"><div class="entry-head">
+      <div class="grow"><strong>${esc(dayLabel(h.day))}</strong> ${feel ? `<span title="${feel[1]}">${feel[0]}</span>` : ''}<br>
+        <span class="muted small">${fmtMinutes(h.seconds)} · ${plural(res.length, 'exercise')}</span>
+        ${h.note ? `<p class="note">“${esc(h.note)}”</p>` : ''}</div>
+      <button class="btn ghost small" data-action="delete-entry" data-id="${esc(h.id)}" aria-label="Remove this workout">✕</button></div>
+      ${res.length ? `<details><summary>Show exercises</summary><ul>${res.map(r =>
+        `<li>${esc(EXERCISES[r.ex] ? EXERCISES[r.ex].name : r.ex)}: ${r.setsDone} × ${esc(resultText(r))}</li>`).join('')}</ul></details>` : ''}
+    </div>`;
+  }
+  if (lastDay) items += '</div>';
+
+  return `<div class="stack">
+    <section class="card">
+      <h2>This week</h2>
+      ${weekRows()}
+      <div class="stats" style="margin-top:.8rem">
+        <div class="stat"><span class="num">${weekCount}<span class="small muted"> / 2</span></span><span class="lbl">workouts this week</span></div>
+        <div class="stat"><span class="num">${weekStreak()}</span><span class="lbl">weeks in a row</span></div>
+        <div class="stat"><span class="num">${all.length}</span><span class="lbl">workouts in total</span></div>
+        <div class="stat"><span class="num">${Math.round(totalSec / 3600 * 10) / 10}</span><span class="lbl">hours in total</span></div>
+      </div>
+    </section>
+    ${p1 || p2 ? `<section class="card">
+      <h2>How far you've come</h2>
+      <p class="muted small">Your first time compared with your latest, for each exercise.</p>
+      ${p1 ? `<p class="eyebrow day1" style="margin-top:1rem">Day 1 · ${DAYS.posterior.name}</p>${p1}` : ''}
+      ${p2 ? `<p class="eyebrow day2" style="margin-top:1rem">Day 2 · ${DAYS.anterior.name}</p>${p2}` : ''}
+    </section>` : ''}
+    <h2 class="section-title">Workout log</h2>
+    <div style="margin-top:0">${items || '<p class="muted center" style="margin-top:1rem">Nothing here yet. Finish a workout and it will show up here. 🌱</p>'}</div>
+  </div>`;
+}
+
+/* ---------- Settings ---------- */
+function segButtons(key, options) {
+  return `<div class="seg">${options.map(([v, label]) =>
+    `<button class="btn ${data.settings[key] === v ? 'selected' : ''}" data-action="set" data-key="${key}" data-value="${v}" aria-pressed="${data.settings[key] === v}">${label}</button>`).join('')}</div>`;
+}
+function selectSetting(key, label, values, fmt) {
+  return `<label class="field"><span>${label}</span><select data-setting="${key}">${values.map(n =>
+    `<option value="${n}" ${data.settings[key] === n ? 'selected' : ''}>${fmt(n)}</option>`).join('')}</select></label>`;
+}
+function renderSettings() {
+  const s = data.settings;
+  return `<div class="stack">
+    <section class="card">
+      <label class="field"><span>Your name</span>
+        <input type="text" data-setting="name" value="${esc(s.name)}" placeholder="So the app can say hello" autocomplete="given-name"></label>
+      <div class="field" style="margin:0"><span>Weights in</span>${segButtons('unit', [['lb', 'Pounds (lb)'], ['kg', 'Kilograms (kg)']])}</div>
+    </section>
+
+    <section class="card">
+      <h2>Rest times</h2>
+      ${selectSetting('restSets', 'Rest timer between sets', [30, 45, 60, 75, 90, 120, 150, 180], n => fmtSec(n))}
+      <p class="muted small" style="margin:0">The rest timer starts only when you tap “Start rest timer”. You can also add 15 seconds or skip to the next set.</p>
+    </section>
+
+    <section class="card">
+      <h2>Text size</h2>
+      ${segButtons('textSize', [['normal', '<span style="font-size:.85em">Aa</span> Normal'], ['large', 'Aa Large'], ['xlarge', '<span style="font-size:1.2em">Aa</span> Largest']])}
+      <h2 style="margin-top:1.2rem">Colors</h2>
+      ${segButtons('theme', [['auto', 'Automatic'], ['light', '☀️ Light'], ['dark', '🌙 Dark']])}
+    </section>
+
+    <section class="card">
+      <h2>During a workout</h2>
+      <label class="toggle">Beeps<input type="checkbox" data-setting="sound" ${s.sound ? 'checked' : ''}></label>
+      <label class="toggle" style="border-bottom:none">Spoken instructions<input type="checkbox" data-setting="voice" ${s.voice ? 'checked' : ''}></label>
+      <button class="btn small" style="margin-top:.4rem" data-action="test-sound">🔊 Test sound and voice</button>
+    </section>
+
+    <section class="card">
+      <h2>Backup</h2>
+      <p class="muted small">Your plan and progress are saved only on this device. Download a backup now and then, or to move to a new phone or computer.</p>
+      <div class="row">
+        <button class="btn grow" data-action="export">⬇️ Download a backup</button>
+        <label class="btn grow" style="cursor:pointer">⬆️ Restore a backup
+          <input type="file" id="import-file" accept="application/json,.json" hidden></label>
+      </div>
+    </section>
+
+    <section class="card soft">
+      <h2>About</h2>
+      <p class="small">Strength Days works offline and keeps everything on your device. No account and no ads, and nothing is sent anywhere.</p>
+      <p class="small">Exercise photos are from the <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a> (public domain). "Watch a video" opens a YouTube search and needs internet.</p>
+      <p class="small"><strong>Be safe:</strong> check with your doctor before starting a new exercise routine. Warm up first, use weights you can control for every rep, and keep something sturdy nearby for balance. Stop if you feel pain, dizziness, chest pain, or shortness of breath.</p>
+      <div class="row">
+        <button class="btn small" data-action="reset-plan">Go back to the starting exercises</button>
+        <button class="btn danger small" data-action="reset">Erase all my data</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* =====================================================================
+   7. THE WORKOUT PLAYER
+   ===================================================================== */
+let session = null;
+const RING_C = 2 * Math.PI * 54;
+
+/* How a workout runs:
+   1. You see the day's exercises and tap one to start it (any order).
+   2. Choose the weight, do your reps, tap "Set done". The weight you pick is
+      remembered for next time.
+   3. Between sets a rest screen appears. The rest timer only starts when you
+      tap "Start rest timer". Timed holds also wait for "Start hold".
+   4. After the last set you're back at the list to pick the next exercise. */
+function startDay(day) {
+  const items = data.plan[day]
+    .map((p, planIndex) => ({ ...p, planIndex, sets: Math.max(1, Math.round(p.sets) || 1) }))
+    .filter(p => EXERCISES[p.ex]);
+  if (!items.length) { toast('Add some exercises first.'); return; }
+  initAudio();
+  session = {
+    day, items, phase: 'list', i: null, set: 0,
+    setsDone: items.map(() => 0),
+    lastTime: items.map(it => it.weight || null),      // weight used last workout
+    weights: items.map(it => it.weight || null),       // weight for the next set
+    setWeights: items.map(() => []),                   // weight used for each set done
+    running: false, remaining: 0, total: 0, finished: false,
+    last: Date.now(), activeSec: 0, timer: null
+  };
+  playerEl.hidden = false;
+  document.body.classList.add('playing');
+  keepScreenOn();
+  speak(`${dayLabel(day)}. Pick an exercise to start.`);
+  renderPlayer();
+  session.timer = setInterval(tick, 200);
+}
+
+const curItem = () => session.items[session.i];
+const allDone = () => session.items.every((it, k) => session.setsDone[k] >= it.sets);
+
+function showList(msg) {
+  session.phase = 'list';
+  session.i = null;
+  session.running = false;
+  if (msg) speak(msg);
+  renderPlayer();
+  playerEl.scrollTop = 0;
+}
+function beginExercise(i) {
+  if (session.setsDone[i] >= session.items[i].sets) { session.setsDone[i] = 0; session.setWeights[i] = []; }  // doing it again
+  session.i = i;
+  session.set = session.setsDone[i] + 1;
+  enterSet();
+}
+function enterSet() {
+  const it = curItem(), ex = EXERCISES[it.ex], w = session.weights[session.i];
+  session.phase = 'set';
+  session.running = false;
+  session.halfDone = false;
+  session.total = session.remaining = ex.type === 'hold' ? it.hold * (ex.perSide ? 2 : 1) : 0;
+  session.lastWhole = Math.ceil(session.remaining);
+  const wt = ex.weight && w ? `, ${fmtNum(w)} ${data.settings.unit === 'kg' ? 'kilos' : 'pounds'}` : '';
+  const what = ex.type === 'hold'
+    ? `Hold for ${fmtSpoken(it.hold)}${ex.perSide ? ' each side' : ''}. Tap start hold when you're ready.`
+    : `${it.reps} reps${ex.perSide ? ' each side' : ''}${it.hold ? `, hold ${it.hold} seconds each` : ''}${wt}.`;
+  speak(`${ex.name}. Set ${session.set} of ${it.sets}. ${what}`);
+  renderPlayer();
+  playerEl.scrollTop = 0;
+}
+function setComplete(counted) {
+  const i = session.i, it = curItem();
+  if (counted) {
+    session.setsDone[i] = Math.max(session.setsDone[i], session.set);
+    session.setWeights[i][session.set - 1] = session.weights[i];
+  }
+  if (session.set >= it.sets) {
+    showList(allDone() ? 'All exercises done. Tap finish workout.' : `${EXERCISES[it.ex].name} done. Pick your next exercise.`);
+    return;
+  }
+  session.set++;
+  session.phase = 'rest';
+  session.running = false;
+  session.total = session.remaining = data.settings.restSets;
+  session.lastWhole = Math.ceil(session.remaining);
+  speak(`Rest. Next: set ${session.set}.`);
+  renderPlayer();
+}
+// Change the weight during a workout. It's also saved to your plan, so next time starts here.
+function setSessionWeight(v) {
+  const i = session.i, it = curItem();
+  v = v && v > 0 ? Math.min(1000, Math.round(v * 10) / 10) : null;
+  session.weights[i] = v;
+  setPlanValue(session.day, it.planIndex, 'weight', v);
+  const inp = $('#pl-weight', playerEl);
+  if (inp) inp.value = v ? fmtNum(v) : '';
+}
+
+function tick() {
+  if (!session || session.finished) return;
+  const now = Date.now(), dt = (now - session.last) / 1000;
+  session.last = now;
+  session.activeSec += dt;                 // total workout time
+  if (!session.running || !modalEl.hidden) return;
+
+  session.remaining -= dt;
+  const whole = Math.ceil(session.remaining);
+  if (whole < session.lastWhole) {
+    if (whole >= 1 && whole <= 3) beep(660);
+    session.lastWhole = whole;
+  }
+  if (session.phase === 'set') {
+    const ex = EXERCISES[curItem().ex];
+    if (ex.perSide && !session.halfDone && session.remaining <= session.total / 2) {
+      session.halfDone = true;
+      beep(880, 0.3);
+      speak('Switch sides');
+      const h = $('.pl-half', playerEl);
+      if (h) { h.textContent = '👉 Switch sides'; h.classList.add('flash'); }
+    }
+  }
+  if (session.remaining <= 0) {
+    session.running = false;
+    beep(990, 0.4);
+    if (session.phase === 'set') setComplete(true);
+    else { speak(`Rest over. Set ${session.set}.`); enterSet(); }
+    return;
+  }
+  const t = $('.ring .time', playerEl), p = $('.ring .prog', playerEl);
+  if (t) t.textContent = fmtClock(session.remaining);
+  if (p) p.style.strokeDashoffset = RING_C * (1 - Math.max(0, session.remaining) / session.total);
+}
+
+function ringHtml() {
+  return `<div class="ring" role="timer" aria-label="Time left">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="10"/>
+    <circle class="prog" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C * (1 - Math.max(0, session.remaining) / (session.total || 1))}"/></svg>
+    <div class="time">${fmtClock(session.remaining)}</div></div>`;
+}
+function plTop(title, sub, pct) {
+  return `<div class="pl-top">
+      <div class="grow"><div class="title">${title}</div><div class="muted small">${sub}</div></div>
+      <button class="btn small" data-action="pl-end">✕ End</button>
+    </div>
+    <div class="pl-bar" aria-hidden="true"><div style="width:${pct}%"></div></div>`;
+}
+function progressPct() {
+  const total = session.items.reduce((a, it) => a + it.sets, 0);
+  const done = session.setsDone.reduce((a, b) => a + b, 0);
+  return Math.round(done / total * 100);
+}
+function timerButton(startLabel) {
+  if (session.running) return `<button class="btn primary" data-action="pl-timer">⏸ Pause</button>`;
+  if (session.remaining < session.total) return `<button class="btn primary" data-action="pl-timer">▶ Resume</button>`;
+  return `<button class="btn primary" data-action="pl-timer">${startLabel}</button>`;
+}
+
+function renderPlayer() {
+  if (session.phase === 'list') return renderExerciseList();
+  const i = session.i, it = curItem(), ex = EXERCISES[it.ex], d = DAYS[session.day];
+  const dots = `<div class="set-dots" aria-label="${session.setsDone[i]} of ${it.sets} sets done">${Array.from({ length: it.sets }, (_, k) =>
+    `<span class="${k < session.setsDone[i] ? 'on' : ''}"></span>`).join('')}</div>`;
+  const notes = it.notes ? `<p class="pl-notes">📝 ${esc(it.notes)}</p>` : '';
+  const top = plTop(`Day ${d.num}: ${d.name}`, `Exercise ${i + 1} of ${session.items.length}`, progressPct());
+  let html;
+
+  if (session.phase === 'set') {
+    const w = session.weights[i], unit = data.settings.unit;
+    const prevSet = session.set > 1 && session.setWeights[i][session.set - 2];
+    const hint = prevSet ? `Set ${session.set - 1}: ${fmtWeight(prevSet)}` : session.lastTime[i] ? `Last time: ${fmtWeight(session.lastTime[i])}` : 'Not set yet';
+    const weightBox = ex.weight ? `<div class="pl-weight ${session.set === 1 ? 'first' : ''}">
+        <div class="lbl">Weight<small>${esc(hint)}</small></div>
+        <div class="ctl">
+          <button class="btn" data-action="pl-wt" data-d="-1" aria-label="Less weight">−</button>
+          <input type="number" id="pl-weight" inputmode="decimal" min="0" max="1000" step="any" value="${w ? fmtNum(w) : ''}" placeholder="—" aria-label="Weight in ${unit}">
+          <button class="btn" data-action="pl-wt" data-d="1" aria-label="More weight">+</button>
+          <span class="unit">${unit}</span>
+        </div>
+      </div>${session.set === 1 ? '<p class="center small muted" style="margin:.2rem 0 0">Choose your starting weight with − and +, or tap the number to type it.</p>' : ''}` : '';
+    let middle, controls;
+    if (ex.type === 'hold') {
+      middle = `<p class="pl-sub">${esc(targetText(it))}</p>${ringHtml()}${weightBox}`;
+      controls = `<button class="btn" data-action="pl-list">☰ List</button>${timerButton('▶ Start hold')}<button class="btn" data-action="pl-skip">Skip set</button>`;
+    } else {
+      middle = `<div class="target"><span class="big">${it.reps} reps</span>
+        ${ex.perSide ? '<span class="hold">each side</span>' : ''}
+        ${it.hold ? `<span class="hold">Hold ${it.hold} sec each rep</span>` : ''}</div>${weightBox}`;
+      controls = `<button class="btn" data-action="pl-list">☰ List</button><button class="btn primary" data-action="pl-done">✓ Set done</button><button class="btn" data-action="pl-skip">Skip set</button>`;
+    }
+    html = `<div class="pl">${top}
+      <div class="pl-phase">Set ${session.set} of ${it.sets}</div>
+      <h2 class="pl-name" aria-live="polite">${esc(ex.name)}</h2>
+      ${photoHtml(it.ex)}
+      ${middle}
+      ${dots}
+      ${notes}
+      <p class="pl-half">${ex.type === 'hold' && ex.perSide ? 'Switch sides halfway' : ''}</p>
+      <div class="pl-controls">${controls}</div>
+      <details class="pl-how" ${session.set === 1 ? 'open' : ''}>
+        <summary>How to do it</summary>
+        <ol>${ex.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
+        ${ex.tip ? `<p class="small muted" style="margin:.5rem 0 0">💡 ${esc(ex.tip)}</p>` : ''}
+        ${videoHtml(it.ex)}
+      </details>
+    </div>`;
+  } else {   // rest
+    const w = session.weights[i];
+    html = `<div class="pl is-rest">${top}
+      <div class="pl-phase">Rest</div>
+      <h2 class="pl-name">${esc(ex.name)}</h2>
+      <p class="pl-sub">Next: set ${session.set} of ${it.sets}${ex.weight && w ? ` · ${esc(fmtWeight(w))}` : ''}</p>
+      ${ringHtml()}
+      ${dots}
+      ${!session.running && session.remaining >= session.total ? '<p class="wait-note">Timer is waiting. Tap <strong>Start rest timer</strong> when you\'re ready.</p>' : ''}
+      <div class="pl-extra"><button class="btn small" data-action="pl-more">+ 15 sec</button></div>
+      <div class="pl-controls">
+        <button class="btn" data-action="pl-list">☰ List</button>
+        ${timerButton('▶ Start rest timer')}
+        <button class="btn" data-action="pl-next">Next set ⏭</button>
+      </div>
+    </div>`;
+  }
+  playerEl.innerHTML = html;
+}
+
+function renderExerciseList() {
+  const d = DAYS[session.day];
+  const doneCount = session.items.filter((it, k) => session.setsDone[k] >= it.sets).length;
+  const nextIdx = session.items.findIndex((it, k) => session.setsDone[k] < it.sets);
+  const rows = session.items.map((it, k) => {
+    const ex = EXERCISES[it.ex], done = session.setsDone[k];
+    const w = ex.weight && session.weights[k] ? ` · ${fmtWeight(session.weights[k])}` : '';
+    const status = done >= it.sets ? '<span class="st done">✓ Done</span>'
+      : done ? `<span class="st">${done} of ${it.sets}</span>` : `<span class="st">${plural(it.sets, 'set')}</span>`;
+    return `<button class="pick ex-row ${k === nextIdx ? 'next' : ''}" data-action="pl-pick" data-i="${k}">
+      ${thumbHtml(it.ex)}
+      <span class="grow">${k === nextIdx ? '<span class="tag">Up next</span><br>' : ''}<strong>${esc(ex.name)}</strong><br>
+        <span class="small muted">${it.sets} × ${esc(targetText(it))}${esc(w)}</span></span>
+      ${status}</button>`;
+  }).join('');
+  playerEl.innerHTML = `<div class="pl">
+    ${plTop(`Day ${d.num}: ${d.name}`, `${doneCount} of ${plural(session.items.length, 'exercise')} done`, progressPct())}
+    <h2 style="margin:.2rem 0 .2rem">${allDone() ? 'All done! 🎉' : 'Pick an exercise'}</h2>
+    <p class="muted small" style="margin:0 0 .8rem">${allDone() ? 'Tap Finish workout to save it.' : 'Do them in any order. Tap one to start.'}</p>
+    <div class="pick-list">${rows}</div>
+    <div class="pl-controls" style="grid-template-columns:1fr">
+      <button class="btn ${allDone() ? 'primary' : ''}" data-action="pl-finish">✓ Finish workout</button>
+    </div>
+  </div>`;
+}
+
+function finishSession() {
+  clearInterval(session.timer);
+  session.finished = true;
+  letScreenSleep();
+  const unit = data.settings.unit;
+  const results = session.items.map((it, i) => {
+    const usesWeight = EXERCISES[it.ex].weight;
+    const ws = session.setWeights[i].filter(Boolean);
+    return {
+      ex: it.ex, type: EXERCISES[it.ex].type, sets: it.sets, setsDone: session.setsDone[i],
+      reps: it.reps, hold: it.hold, unit,
+      weight: usesWeight ? (ws[ws.length - 1] || session.weights[i] || null) : null,   // last weight used
+      weights: usesWeight && ws.length ? ws : null                                    // weight for each set
+    };
+  });
+  const entry = {
+    id: uid(), day: session.day, date: new Date().toISOString(),
+    seconds: Math.round(session.activeSec), results, feeling: null, note: ''
+  };
+  data.history.push(entry);
+  saveData();
+  session.entryId = entry.id;
+  beep(784, 0.2); setTimeout(() => beep(1046, 0.4), 220);
+  speak('Workout complete. Great job!');
+
+  const did = results.filter(r => r.setsDone);
+  const totalSets = results.reduce((a, r) => a + r.setsDone, 0);
+  const day = session.day;
+  playerEl.innerHTML = `<div class="pl">
+    <p class="done-big" aria-hidden="true">🎉</p>
+    <h2 class="center" style="font-size:1.8rem">You did it!</h2>
+    <p class="center" style="font-size:1.1rem">${esc(dayLabel(day))}<br>${fmtMinutes(entry.seconds)} · ${plural(did.length, 'exercise')} · ${plural(totalSets, 'set')}</p>
+    <section class="card" style="margin-top:1rem">
+      <h3>How did that feel?</h3>
+      <div class="feel">${Object.entries(FEELINGS).map(([k, [e, l]]) =>
+        `<button class="btn" data-action="feel" data-value="${k}" aria-pressed="false"><span class="e" aria-hidden="true">${e}</span>${l}</button>`).join('')}</div>
+      <label class="field" style="margin:1rem 0 0"><span>Notes (optional)</span>
+        <textarea id="fin-note" placeholder="e.g. Felt strong on the squats"></textarea></label>
+    </section>
+    <section class="card" style="margin-top:1rem">
+      <h3>Ready for more next time?</h3>
+      <p class="muted small">If something felt easy, add a rep, a few seconds of hold, or a little weight. This changes your plan for next time.</p>
+      ${session.items.map(it => `<div class="adjust-item"><h4>${esc(EXERCISES[it.ex].name)}</h4>${itemSteppers(day, it.planIndex, { withSets: false })}</div>`).join('')}
+    </section>
+    <div style="margin-top:1rem"><button class="btn primary big block" data-action="pl-save">✓ Save & close</button></div>
+  </div>`;
+}
+
+function closePlayer() {
+  if (session) clearInterval(session.timer);
+  stopSpeaking();
+  letScreenSleep();
+  session = null;
+  playerEl.hidden = true;
+  playerEl.innerHTML = '';
+  document.body.classList.remove('playing');
+  render();
+}
+
+async function endEarly() {
+  const wasRunning = session.running;
+  session.running = false;
+  stopSpeaking();
+  const done = session.setsDone.reduce((a, b) => a + b, 0);
+  const choice = await ask('Stop this workout?', done ? `You've done ${plural(done, 'set')} so far.` : '', [
+    { label: '▶ Keep going', value: 'keep', cls: 'primary' },
+    ...(done ? [{ label: '✓ Finish and save what I did', value: 'save' }] : []),
+    { label: 'Stop without saving', value: 'quit', cls: 'danger' }
+  ]);
+  if (!session) return;
+  if (choice === 'save') finishSession();
+  else if (choice === 'quit') closePlayer();
+  else { session.running = wasRunning; session.last = Date.now(); renderPlayer(); }
+}
+
+/* =====================================================================
+   8. BUTTON ACTIONS
+   ===================================================================== */
+function setPlanValue(day, i, f, raw) {
+  const item = data.plan[day][i];
+  if (!item) return;
+  if (f === 'notes') { item.notes = String(raw).slice(0, 80); saveData(); return; }
+  const c = fieldCfg(f, EXERCISES[item.ex]);
+  let v = raw === '' || raw === null ? null : Number(raw);
+  if (v !== null && !isFinite(v)) return;
+  if (f === 'weight') v = v && v > 0 ? Math.min(c.max, Math.round(v * 10) / 10) : null;
+  else v = Math.min(c.max, Math.max(c.min, Math.round(v ?? c.min)));
+  item[f] = v;
+  saveData();
+  // Update every box showing this value (there may be one on the screen and one in the player)
+  document.querySelectorAll(`input[data-day="${day}"][data-i="${i}"][data-f="${f}"]`).forEach(inp => {
+    if (document.activeElement !== inp || raw === null) inp.value = v === null ? '' : fmtNum(v);
+  });
+}
+
+const actions = {
+  start: d => startDay(d.day),
+
+  /* plan editing */
+  adj: d => {
+    const item = data.plan[d.day][+d.i];
+    const c = fieldCfg(d.f, EXERCISES[item.ex]);
+    const cur = item[d.f];
+    let next;
+    if (d.f === 'weight' && !cur) { if (+d.d < 0) return; next = c.step; }
+    else next = (cur || 0) + (+d.d) * c.step;
+    setPlanValue(d.day, +d.i, d.f, next);
+    // Show the new value without losing focus on the box
+    document.querySelectorAll(`input[data-day="${d.day}"][data-i="${d.i}"][data-f="${d.f}"]`).forEach(inp => {
+      const v = data.plan[d.day][+d.i][d.f];
+      inp.value = v === null ? '' : fmtNum(v);
+    });
+  },
+  how: d => showHowTo(d.ex),
+  add: d => { chooser = { day: d.day, swapIndex: null, equip: 'all' }; renderChooser(); },
+  swap: d => { chooser = { day: d.day, swapIndex: +d.i, equip: 'all' }; renderChooser(); },
+  'chooser-equip': d => { chooser.equip = d.value; renderChooser(); },
+  pick: d => {
+    const { day, swapIndex } = chooser, ex = EXERCISES[d.ex];
+    if (swapIndex !== null) {
+      const old = data.plan[day][swapIndex];
+      data.plan[day][swapIndex] = newPlanItem(d.ex, old.sets);
+      toast(`Swapped in ${ex.name}`);
+    } else {
+      data.plan[day].push(newPlanItem(d.ex));
+      toast(`Added ${ex.name}`);
+    }
+    saveData();
+    chooser = null;
+    answerModal(null);
+    render();
+  },
+  move: d => {
+    const list = data.plan[d.day], i = +d.i, j = i + (+d.d);
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    saveData();
+    render();
+  },
+  remove: async d => {
+    const ex = EXERCISES[data.plan[d.day][+d.i].ex];
+    const ok = await ask(`Remove ${ex.name}?`, 'You can add it back any time. Your past progress stays.', [
+      { label: 'Remove it', value: 'yes', cls: 'danger' }, { label: 'Keep it', value: 'no' }]);
+    if (ok !== 'yes') return;
+    data.plan[d.day].splice(+d.i, 1);
+    saveData();
+    render();
+  },
+
+  /* player */
+  'pl-pick': d => beginExercise(+d.i),
+  'pl-list': () => showList(),
+  'pl-timer': () => {
+    initAudio();
+    session.running = !session.running;
+    session.last = Date.now();
+    if (session.running && session.remaining >= session.total) { beep(990, 0.25); if (session.phase === 'set') speak('Hold'); }
+    if (!session.running) stopSpeaking();
+    renderPlayer();
+  },
+  'pl-done': () => { beep(990, 0.25); setComplete(true); },
+  'pl-skip': () => setComplete(false),
+  'pl-next': () => enterSet(),
+  'pl-more': () => { session.remaining += 15; session.total += 15; session.lastWhole = Math.ceil(session.remaining); renderPlayer(); },
+  'pl-wt': d => {
+    const step = data.settings.unit === 'kg' ? 1 : 2.5, cur = session.weights[session.i];
+    if (!cur && +d.d < 0) return;
+    setSessionWeight(cur ? cur + (+d.d) * step : step);
+  },
+  'pl-finish': async () => {
+    const done = session.setsDone.reduce((a, b) => a + b, 0);
+    if (!done) return endEarly();
+    if (!allDone()) {
+      const ok = await ask('Finish the workout now?', `You've done ${plural(done, 'set')}. Unfinished exercises are left out.`, [
+        { label: '✓ Finish and save', value: 'yes', cls: 'primary' }, { label: 'Keep going', value: 'no' }]);
+      if (ok !== 'yes' || !session) return;
+    }
+    finishSession();
+  },
+  'pl-end': () => endEarly(),
+  feel: (d, el) => {
+    playerEl.querySelectorAll('[data-action="feel"]').forEach(b => {
+      const on = b === el;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    session.feeling = d.value;
+  },
+  'pl-save': () => {
+    const entry = data.history.find(h => h.id === session.entryId);
+    if (entry) {
+      entry.feeling = session.feeling || null;
+      entry.note = ($('#fin-note', playerEl).value || '').trim();
+      saveData();
+    }
+    closePlayer();
+    go('#/home');
+    toast('Saved. Well done! 🌟');
+  },
+
+  /* pop-ups */
+  'modal-answer': d => answerModal(d.value),
+  'modal-close': () => { chooser = null; answerModal(null); },
+  'delete-entry': async d => {
+    const h = data.history.find(x => x.id === d.id);
+    if (!h) return;
+    const ok = await ask('Remove this workout?', `${dayLabel(h.day)} on ${friendlyDate(h.date)}`, [
+      { label: 'Remove it', value: 'yes', cls: 'danger' }, { label: 'Keep it', value: 'no' }]);
+    if (ok !== 'yes') return;
+    data.history = data.history.filter(x => x.id !== d.id);
+    saveData();
+    render();
+  },
+
+  /* settings */
+  set: d => { data.settings[d.key] = d.value; saveData(); render(); },
+  'test-sound': () => {
+    initAudio();
+    beep(660); setTimeout(() => beep(990, 0.3), 300);
+    if (!data.settings.voice) toast('Spoken instructions are turned off.');
+    else if (!('speechSynthesis' in window)) toast('This device can\'t speak instructions, but beeps still work.');
+    else speak('Hello! This is how I\'ll sound during your workout.');
+  },
+  export: () => {
+    const blob = new Blob([JSON.stringify({ app: 'Strength Days', exported: new Date().toISOString(), ...data }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `strength-days-backup-${dayKey(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Backup downloaded.');
+  },
+  'reset-plan': async () => {
+    const ok = await ask('Go back to the starting exercises?', 'This replaces your Day 1 and Day 2 exercises, reps and weights with the original plan. Your workout log stays.', [
+      { label: 'Keep my plan', value: 'no', cls: 'primary' }, { label: 'Use the starting plan', value: 'yes', cls: 'danger' }]);
+    if (ok !== 'yes') return;
+    data.plan = defaultPlan();
+    saveData();
+    toast('Plan reset.');
+  },
+  reset: async () => {
+    const ok = await ask('Erase everything?', 'This removes your plan, all your progress and your settings from this device. It can\'t be undone.', [
+      { label: 'Keep my data', value: 'no', cls: 'primary' }, { label: 'Erase everything', value: 'yes', cls: 'danger' }]);
+    if (ok !== 'yes') return;
+    data = normalizeData(null);
+    data.settings.welcomed = true;
+    saveData();
+    go('#/home');
+    toast('All data erased.');
+  },
+  welcome: () => {
+    data.settings.name = ($('#welcome-name').value || '').trim();
+    data.settings.welcomed = true;
+    saveData();
+    answerModal(null);
+    render();
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const fn = actions[el.dataset.action];
+  if (fn) { e.preventDefault(); fn(el.dataset, el); }
+});
+modalEl.addEventListener('click', e => { if (e.target === modalEl && !$('#welcome-name')) { chooser = null; answerModal(null); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !modalEl.hidden && !$('#welcome-name')) { chooser = null; answerModal(null); }
+  else if (e.key === 'Escape' && session && !session.finished && modalEl.hidden) endEarly();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.setting) {
+    const k = t.dataset.setting;
+    let v = t.type === 'checkbox' ? t.checked : t.value;
+    if (['getReady', 'restSets', 'restEx'].includes(k)) v = +v;
+    if (k === 'name') v = v.trim();
+    data.settings[k] = v;
+    saveData();
+    applySettings();
+    toast('Saved');
+  } else if (t.dataset.f && t.dataset.day) {
+    setPlanValue(t.dataset.day, +t.dataset.i, t.dataset.f, t.dataset.f === 'notes' ? t.value : (t.value === '' ? null : t.value));
+    if (t.dataset.f !== 'notes') {   // show the cleaned-up number
+      const v = data.plan[t.dataset.day][+t.dataset.i][t.dataset.f];
+      t.value = v === null ? '' : fmtNum(v);
+    }
+  } else if (t.id === 'pl-weight' && session) {
+    setSessionWeight(t.value === '' ? null : Number(t.value));
+  } else if (t.id === 'import-file' && t.files[0]) {
+    importBackup(t.files[0]);
+    t.value = '';
+  }
+});
+// Save notes as you type
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f === 'notes' && t.dataset.day) setPlanValue(t.dataset.day, +t.dataset.i, 'notes', t.value);
+});
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = async () => {
+    let incoming;
+    try {
+      incoming = JSON.parse(reader.result);
+      if (!incoming || !Array.isArray(incoming.history) || !incoming.plan) throw new Error('bad');
+    } catch (err) {
+      toast('That file doesn\'t look like a Strength Days backup.');
+      return;
+    }
+    const ok = await ask('Restore this backup?', `It has ${plural(incoming.history.length, 'workout')}. It will replace your plan and progress on this device.`, [
+      { label: 'Restore it', value: 'yes', cls: 'primary' }, { label: 'Cancel', value: 'no' }]);
+    if (ok !== 'yes') return;
+    data = normalizeData(incoming);
+    data.settings.welcomed = true;
+    saveData();
+    go('#/home');
+    toast('Backup restored! ✓');
+  };
+  reader.readAsText(file);
+}
+
+/* =====================================================================
+   9. START THE APP
+   ===================================================================== */
+view = parseHash();
+render();
+
+if (!data.settings.welcomed) {
+  openModal(`<p class="done-big" style="margin:0" aria-hidden="true">💪</p>
+    <h2 class="center">Welcome to Strength Days</h2>
+    <p>Two workouts a week:</p>
+    <p><strong>Day 1, Posterior chain:</strong> hamstrings, glutes, back and biceps.<br>
+       <strong>Day 2, Anterior chain:</strong> quads, chest, shoulders and core.</p>
+    <p>A starting set of exercises is ready for each day. Open <strong>Day 1</strong> or <strong>Day 2</strong> to swap exercises and use <strong>+</strong> and <strong>−</strong> to set your sets, reps, hold time and weights.</p>
+    <p class="small muted">Please check with your doctor before starting a new exercise routine, and stop if anything hurts.</p>
+    <label class="field"><span>What should I call you? (optional)</span>
+      <input type="text" id="welcome-name" autocomplete="given-name" maxlength="30"></label>
+    <div class="modal-actions"><button class="btn primary big" data-action="welcome">Let's get started</button></div>`, { focus: false });
+}
+
+// Lets the app work offline and be installed on a phone's home screen
+// (only when it's on a website; opening the file directly works too).
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
